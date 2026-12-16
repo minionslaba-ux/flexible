@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Static site generator for Flexible LLC (Tbilisi).
+
+Data:  _build/catalog.json  (categories + products, texts in ka / ru / en)
+Texts: _build/ui.py         (interface strings and page copy)
+Run from the repository root:  python3 _build/build.py
+Output: / (English) and /ka/ (Georgian) trees with index.html files, sitemap.xml, robots.txt, 404.html.
+"""
+import html, json, os, re, shutil, sys
+from datetime import date
+
+sys.path.insert(0, os.path.dirname(__file__))
+from ui import UI, CONFIG  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LANGS = ['en', 'ka']
+PREFIX = {'en': '/', 'ka': '/ka/'}
+LOCALE = {'ka': 'ka_GE', 'ru': 'ru_RU', 'en': 'en_US'}
+BASE = CONFIG['base'].rstrip('/')
+SITE = CONFIG['site'].rstrip('/')
+VER = date.today().strftime('%Y%m%d')
+
+D = json.load(open(os.path.join(ROOT, '_build', 'catalog.json'), encoding='utf-8'))
+CATS = D['cats']
+PRODS = D['products']
+BYCAT = {c['id']: [p for p in PRODS if p['cat'] == c['id']] for c in CATS}
+CATS = [c for c in CATS if BYCAT[c['id']]]
+CATORDER = [c['id'] for c in CATS]
+
+e = lambda s: html.escape(str(s), quote=True)
+
+
+def tx(obj, lang):
+    """Localised block of a product or category, falling back to English."""
+    return obj.get(lang) or obj['en']
+
+
+def url(lang, path=''):
+    return BASE + PREFIX[lang] + path
+
+
+def asset(path):
+    return BASE + path
+
+
+# ------------------------------------------------------------------ pieces
+LOGO = '''<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#1240e0"/><circle cx="14" cy="20" r="9" fill="none" stroke="#fff" stroke-width="3"/><circle cx="26" cy="20" r="9" fill="none" stroke="#ff5a1f" stroke-width="3"/></svg>'''
+
+CAT_ICON = {
+    'plates': '<rect x="10" y="18" width="44" height="30" fill="var(--c)"/><path d="M10 18 L20 10 H62 L54 18 Z" fill="var(--c2)"/><path d="M54 18 L62 10 V40 L54 48Z" fill="var(--c3)"/><g fill="#fff"><circle cx="20" cy="28" r="2.4"/><circle cx="28" cy="28" r="2.4"/><circle cx="36" cy="28" r="2.4"/><circle cx="20" cy="37" r="2.4"/><circle cx="28" cy="37" r="2.4"/></g>',
+    'chem': '<path d="M24 8 h16 v6 h-2 v10 l12 24 a4 4 0 0 1 -4 6 H18 a4 4 0 0 1 -4 -6 l12 -24 V14 h-2z" fill="var(--c2)"/><path d="M19 40 h26 l4 8 a3 3 0 0 1 -3 4 H18 a3 3 0 0 1 -3 -4z" fill="var(--c)"/>',
+    'clean': '<circle cx="32" cy="32" r="20" fill="none" stroke="var(--c)" stroke-width="6"/><path d="M32 12 l8 -6 v12z" fill="var(--a)"/><path d="M32 52 l-8 6 v-12z" fill="var(--a)"/>',
+    'tooling': '<ellipse cx="14" cy="32" rx="6" ry="16" fill="var(--c3)"/><rect x="14" y="16" width="38" height="32" fill="var(--c)"/><ellipse cx="52" cy="32" rx="6" ry="16" fill="var(--c2)"/><path d="M20 16 V48 M26 16 V48 M32 16 V48 M38 16 V48 M44 16 V48" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>',
+    'laser': '<rect x="8" y="10" width="48" height="16" fill="var(--c)"/><path d="M30 26 L34 26 L40 48 H24 Z" fill="var(--a)" opacity=".85"/><rect x="8" y="48" width="48" height="6" fill="var(--c3)"/>',
+    'corr': '<path d="M6 40 Q12 28 18 40 T30 40 T42 40 T54 40 T60 40" fill="none" stroke="var(--c)" stroke-width="4"/><rect x="6" y="22" width="54" height="5" fill="var(--c2)"/><rect x="6" y="46" width="54" height="5" fill="var(--c2)"/>',
+    'mount': '<ellipse cx="32" cy="16" rx="22" ry="6" fill="var(--c2)"/><rect x="10" y="16" width="44" height="32" fill="var(--c)"/><ellipse cx="32" cy="48" rx="22" ry="6" fill="var(--c)"/><rect x="18" y="24" width="20" height="16" fill="var(--a)"/>',
+    'equip': '<rect x="6" y="20" width="52" height="30" fill="var(--c)"/><rect x="6" y="14" width="52" height="8" fill="var(--c2)"/><rect x="12" y="28" width="26" height="14" fill="#fff" opacity=".9"/><circle cx="48" cy="34" r="4" fill="var(--a)"/><rect x="10" y="50" width="6" height="6" fill="var(--c3)"/><rect x="48" y="50" width="6" height="6" fill="var(--c3)"/>',
+    'color': '<rect x="10" y="8" width="26" height="48" rx="6" fill="var(--c)"/><circle cx="23" cy="44" r="6" fill="#fff" opacity=".9"/><rect x="40" y="12" width="14" height="10" fill="#00a6e0"/><rect x="40" y="24" width="14" height="10" fill="#e4007c"/><rect x="40" y="36" width="14" height="10" fill="#ffd400"/><rect x="40" y="48" width="14" height="8" fill="#111"/>',
+    'soft': '<rect x="6" y="10" width="52" height="36" fill="var(--c)"/><rect x="11" y="15" width="42" height="26" fill="#fff" opacity=".92"/><path d="M16 34 L26 24 L33 30 L40 21 L48 34Z" fill="var(--c2)"/><rect x="24" y="48" width="16" height="6" fill="var(--c3)"/>',
+}
+
+
+def icon(cat, cls='ic'):
+    return f'<svg class="{cls}" viewBox="0 0 64 64" aria-hidden="true">{CAT_ICON.get(cat, CAT_ICON["equip"])}</svg>'
+
+
+def pimg(p, lang, cls='pi'):
+    name = e(tx(p, lang)['name'])
+    if p.get('image'):
+        return f'<img class="{cls}" src="{asset(p["image"])}" alt="{name}" loading="lazy" decoding="async">'
+    return f'<div class="{cls} ph" role="img" aria-label="{name}">{icon(p["cat"], "phi")}<span>{e(p["sku"])}</span></div>'
+
+
+def head(lang, title, desc, path, extra=''):
+    u = UI[lang]
+    alts = ''.join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{PREFIX[l]}{path}">' for l in LANGS)
+    alts += f'<link rel="alternate" hreflang="x-default" href="{SITE}/{path}">'
+    full = f'{title} — Flexible' if title != 'Flexible' else u['site_title']
+    return f'''<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(full)}</title>
+<meta name="claude:search" content="Website of Flexible LLC, a Tbilisi supplier of flexographic prepress equipment and materials: printing plates, chemistry, press tooling, mounting, platemaking machines and colour control. Visitors browse a catalog of product cards, read about the company and send a quote request. Cobalt-and-white engineering datasheet look with a drawn flexo print unit, in Georgian, Russian and English.">
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}{PREFIX[lang]}{path}">
+{alts}
+<meta property="og:type" content="website"><meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="{LOCALE[lang]}"><meta property="og:url" content="{SITE}{PREFIX[lang]}{path}">
+<link rel="icon" href="{asset('/assets/favicon.svg')}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{asset('/assets/site.css')}?v={VER}">
+{extra}
+</head>'''
+
+
+def header(lang, path, active):
+    u = UI[lang]
+    nav = [('', u['nav_home'], 'home'), ('catalog/', u['nav_catalog'], 'catalog'),
+           ('about/', u['nav_about'], 'about'), ('contacts/', u['nav_contacts'], 'contacts')]
+    links = ''.join(f'<a href="{url(lang, p)}"{" aria-current=page" if k == active else ""}>{e(t)}</a>' for p, t, k in nav)
+    langs = ''.join(f'<a href="{url(l, path)}" hreflang="{l}" lang="{l}"{" aria-current=true" if l == lang else ""} data-lang="{l}">{UI[l]["lang_short"]}</a>' for l in LANGS)
+    return f'''<body>
+<a class="skip" href="#main">{e(u["skip"])}</a>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="{url(lang)}">{LOGO}<span><b>Flexible</b><small>{e(u["tagline"])}</small></span></a>
+    <nav class="nav" id="nav" aria-label="{e(u["menu"])}">{links}</nav>
+    <div class="lang" aria-label="Language">{langs}</div>
+    <a class="btn sm" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a>
+    <button class="burger" id="burger" aria-controls="nav" aria-expanded="false" aria-label="{e(u["menu"])}"><i></i><i></i><i></i></button>
+  </div>
+</header>
+<main id="main">'''
+
+
+def footer(lang):
+    u = UI[lang]
+    cats = ''.join(f'<li><a href="{url(lang, "catalog/" + c["id"] + "/")}">{e(tx(c, lang)["label"])}</a></li>' for c in CATS)
+    return f'''</main>
+<footer class="foot band">
+  <div class="wrap fgrid">
+    <div>
+      <a class="logo" href="{url(lang)}">{LOGO}<span><b>Flexible</b><small>{e(u["tagline"])}</small></span></a>
+      <p class="muted">{e(u["foot_about"])}</p>
+    </div>
+    <div><h4>{e(u["nav_catalog"])}</h4><ul>{cats}</ul></div>
+    <div><h4>{e(u["nav_contacts"])}</h4>
+      <p><a href="tel:{CONFIG["phone_tel"]}">{e(CONFIG["phone"])}</a><br><a href="mailto:{CONFIG["email"]}">{e(CONFIG["email"])}</a></p>
+      <p class="muted">{e(u["address"])}</p>
+      <p class="muted">{e(u["company_legal"])} · {e(u["id_label"])} {CONFIG["company_id"]}</p>
+    </div>
+  </div>
+  <div class="wrap fbot"><span>© {date.today().year} {e(u["company_legal"])}</span><span>{e(u["foot_note"])}</span></div>
+</footer>
+<script>window.FX={{lang:"{lang}",base:"{BASE}",lead:"{CONFIG["lead_url"]}",email:"{CONFIG["email"]}",t:{json.dumps({k: u[k] for k in ("form_ok", "form_err", "form_mail", "nothing")}, ensure_ascii=False)}}};</script>
+<script src="{asset('/assets/site.js')}?v={VER}" defer></script>
+</body>
+</html>'''
+
+
+def crumbs(lang, items):
+    u = UI[lang]
+    parts = [f'<a href="{url(lang)}">{e(u["nav_home"])}</a>']
+    for href, label in items:
+        parts.append(f'<a href="{href}">{e(label)}</a>' if href else f'<span aria-current="page">{e(label)}</span>')
+    return '<nav class="crumbs" aria-label="breadcrumbs">' + '<i>/</i>'.join(parts) + '</nav>'
+
+
+def card(p, lang):
+    t = tx(p, lang)
+    cat = next(c for c in CATS if c['id'] == p['cat'])
+    q = ' '.join([t['name'], p['sku'], tx(cat, lang)['label']]).lower()
+    return f'''<a class="card" href="{url(lang, "products/" + p["slug"] + "/")}" data-q="{e(q)}" data-cat="{p["cat"]}">
+  <div class="cimg">{pimg(p, lang)}</div>
+  <div class="cbody"><span class="sku">{e(p["sku"])}</span><h3>{e(t["name"])}</h3><p>{e(t["summary"])}</p></div>
+</a>'''
+
+
+def form(lang, product=None):
+    u = UI[lang]
+    opts = ''.join(f'<option value="{e(tx(c, lang)["label"])}">{e(tx(c, lang)["label"])}</option>' for c in CATS)
+    prod = f'<input type="hidden" name="product" value="{e(product)}">' if product else ''
+    topic = '' if product else f'<label>{e(u["f_topic"])}<select id="f-topic" name="topic"><option value="">{e(u["f_topic_any"])}</option>{opts}</select></label>'
+    return f'''<form class="qform" id="lead" novalidate>
+  {prod}
+  <label>{e(u["f_name"])}<input id="f-name" name="name" autocomplete="name" required></label>
+  <label>{e(u["f_company"])}<input id="f-company" name="company" autocomplete="organization"></label>
+  <label>{e(u["f_phone"])}<input id="f-phone" name="phone" type="tel" autocomplete="tel" required></label>
+  <label>{e(u["f_email"])}<input id="f-email" name="email" type="email" autocomplete="email"></label>
+  {topic}
+  <label class="full">{e(u["f_msg"])}<textarea id="f-msg" name="message" rows="4" placeholder="{e(u["f_msg_ph"])}"></textarea></label>
+  <div class="full frow"><button class="btn" type="submit">{e(u["f_send"])}</button><p class="muted small">{e(u["f_consent"])}</p></div>
+  <p class="full fstatus" id="f-status" role="status" aria-live="polite"></p>
+</form>'''
+
+
+HERO_SVG = '''<svg class="hero-art" viewBox="0 0 640 520" role="img" aria-labelledby="ha-t">
+<title id="ha-t">{title}</title>
+<defs>
+ <linearGradient id="g-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eefc"/><stop offset="1" stop-color="#9fb0e6"/></linearGradient>
+ <linearGradient id="g-plate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#e2420f"/></linearGradient>
+ <linearGradient id="g-web" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+ <pattern id="p-anilox" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><rect width="7" height="7" fill="#c9d3f5"/><circle cx="3.5" cy="3.5" r="2.1" fill="#7f93d6"/></pattern>
+</defs>
+<g stroke="#ffffff" stroke-opacity=".14">
+ <path d="M0 80 H640 M0 160 H640 M0 240 H640 M0 320 H640 M0 400 H640 M0 480 H640"/>
+ <path d="M80 0 V520 M160 0 V520 M240 0 V520 M320 0 V520 M400 0 V520 M480 0 V520 M560 0 V520"/>
+</g>
+<!-- ink chamber -->
+<path d="M70 118 L150 92 L176 150 L96 176 Z" fill="#0a1a6b"/>
+<path d="M96 176 L176 150 L170 160 L100 182 Z" fill="#ff5a1f"/>
+<!-- anilox -->
+<circle cx="196" cy="196" r="62" fill="url(#p-anilox)"/>
+<circle cx="196" cy="196" r="62" fill="none" stroke="#ffffff" stroke-width="3"/>
+<path d="M150 168 A62 62 0 0 1 238 150" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+<circle cx="196" cy="196" r="10" fill="#0a1a6b"/>
+<!-- plate cylinder -->
+<circle cx="322" cy="292" r="96" fill="url(#g-steel)"/>
+<path d="M226 292 A96 96 0 0 1 418 292 A96 96 0 0 1 226 292 Z" fill="none"/>
+<path d="M241 240 A96 96 0 0 1 404 240 L396 246 A86 86 0 0 0 249 246 Z" fill="url(#g-plate)"/>
+<path d="M404 344 A96 96 0 0 1 241 344 L249 338 A86 86 0 0 0 396 338 Z" fill="url(#g-plate)"/>
+<path d="M226 292 A96 96 0 0 1 241 240 L249 246 A86 86 0 0 0 236 292 Z" fill="#c23608"/>
+<path d="M418 292 A96 96 0 0 1 404 344 L396 338 A86 86 0 0 0 408 292 Z" fill="#c23608"/>
+<circle cx="322" cy="292" r="22" fill="#0a1a6b"/><circle cx="322" cy="292" r="8" fill="#9fb0e6"/>
+<!-- impression cylinder -->
+<circle cx="470" cy="420" r="82" fill="#0a1a6b"/>
+<circle cx="470" cy="420" r="82" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
+<path d="M410 368 A82 82 0 0 1 520 356" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
+<circle cx="470" cy="420" r="16" fill="#1240e0"/>
+<!-- web of film -->
+<path d="M640 338 L452 338 Q408 340 392 370 L300 520" fill="none" stroke="url(#g-web)" stroke-width="10"/>
+<g fill="#ff5a1f"><rect x="560" y="333" width="26" height="10"/><rect x="600" y="333" width="16" height="10"/><rect x="512" y="333" width="20" height="10" fill="#ffd2c0"/></g>
+<!-- labels -->
+<g font-family="Manrope,'Noto Sans Georgian',sans-serif" font-size="15" font-weight="700" fill="#ffffff">
+ <path d="M150 96 L120 44 H40" stroke="#fff" stroke-opacity=".6" fill="none"/><text x="40" y="36">{l_ink}</text>
+ <path d="M246 156 L300 96 H420" stroke="#fff" stroke-opacity=".6" fill="none"/><text x="306" y="88">{l_anilox}</text>
+ <path d="M410 250 L440 196 H600" stroke="#fff" stroke-opacity=".6" fill="none"/><text x="440" y="188">{l_plate}</text>
+ <path d="M412 468 L330 500 H200" stroke="#fff" stroke-opacity=".6" fill="none"/><text x="120" y="494">{l_imp}</text>
+ <text x="540" y="324" font-size="13" fill-opacity=".85">{l_web}</text>
+</g>
+</svg>'''
+
+
+# ------------------------------------------------------------------ pages
+def page_home(lang):
+    u = UI[lang]
+    cats = ''.join(f'''<a class="cat" href="{url(lang, "catalog/" + c["id"] + "/")}">{icon(c["id"])}<div><h3>{e(tx(c, lang)["label"])}</h3><p>{e(tx(c, lang)["desc"])}</p></div><span class="n">{len(BYCAT[c["id"]])}</span></a>''' for c in CATS)
+    feat_ids = CONFIG['featured']
+    feat = ''.join(card(p, lang) for i in feat_ids for p in PRODS if p['id'] == i)
+    steps = ''.join(f'<li><b>{i + 1}</b><h3>{e(h)}</h3><p>{e(t)}</p></li>' for i, (h, t) in enumerate(u['steps']))
+    brands = ''.join(f'<li>{e(b)}</li>' for b in CONFIG['brands'])
+    art = HERO_SVG.format(title=e(u['hero_art']), l_ink=e(u['l_ink']), l_anilox=e(u['l_anilox']), l_plate=e(u['l_plate']), l_imp=e(u['l_imp']), l_web=e(u['l_web']))
+    figs = ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in [(str(len(PRODS)), u['fig_products']), (str(len(CATS)), u['fig_cats']), (str(len(CONFIG['brands'])), u['fig_brands'])])
+    body = f'''
+<section class="hero band">
+  <div class="wrap hgrid">
+    <div class="htext">
+      <p class="kicker">{e(u["hero_kicker"])}</p>
+      <h1>{e(u["hero_h1"])}</h1>
+      <p class="hlead">{e(u["hero_lead"])}</p>
+      <div class="btns"><a class="btn inv" href="{url(lang, 'catalog/')}">{e(u["cta_catalog"])}</a><a class="btn ghost" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
+      <div class="figs">{figs}</div>
+    </div>
+    {art}
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <div class="shead"><h2>{e(u["home_cats_h"])}</h2><a class="more" href="{url(lang, 'catalog/')}">{e(u["all_products"])} →</a></div>
+    <div class="cats">{cats}</div>
+  </div>
+</section>
+<section class="band pale">
+  <div class="wrap">
+    <div class="shead"><h2>{e(u["steps_h"])}</h2></div>
+    <ol class="steps">{steps}</ol>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <div class="shead"><h2>{e(u["feat_h"])}</h2><a class="more" href="{url(lang, 'catalog/')}">{e(u["all_products"])} →</a></div>
+    <div class="cards">{feat}</div>
+  </div>
+</section>
+<section class="band ink">
+  <div class="wrap brands"><h2>{e(u["brands_h"])}</h2><p class="muted">{e(u["brands_p"])}</p><ul>{brands}</ul></div>
+</section>
+<section class="band blue" id="quote">
+  <div class="wrap qgrid"><div><h2>{e(u["quote_h"])}</h2><p>{e(u["quote_p"])}</p></div>{form(lang)}</div>
+</section>'''
+    return head(lang, 'Flexible', u['meta_home'], '') + header(lang, '', 'home') + body + footer(lang)
+
+
+def page_catalog(lang, cat=None):
+    u = UI[lang]
+    path = 'catalog/' + (cat['id'] + '/' if cat else '')
+    items = BYCAT[cat['id']] if cat else sorted(PRODS, key=lambda p: (CATORDER.index(p['cat']), p['id']))
+    side = f'<a href="{url(lang, "catalog/")}"{" aria-current=page" if not cat else ""}>{e(u["all_products"])}<span>{len(PRODS)}</span></a>'
+    side += ''.join(f'<a href="{url(lang, "catalog/" + c["id"] + "/")}"{" aria-current=page" if cat and c["id"] == cat["id"] else ""}>{e(tx(c, lang)["label"])}<span>{len(BYCAT[c["id"]])}</span></a>' for c in CATS)
+    title = tx(cat, lang)['label'] if cat else u['nav_catalog']
+    lead = tx(cat, lang)['desc'] if cat else u['catalog_lead']
+    cr = [(url(lang, 'catalog/'), u['nav_catalog']), (None, title)] if cat else [(None, u['nav_catalog'])]
+    cards = ''.join(card(p, lang) for p in items)
+    body = f'''
+<section class="band phead">
+  <div class="wrap">{crumbs(lang, cr)}<h1>{e(title)}</h1><p class="lead">{e(lead)}</p></div>
+</section>
+<section class="band cat-wrap">
+  <div class="wrap cgrid">
+    <aside class="side" aria-label="{e(u["sections"])}">{side}</aside>
+    <div>
+      <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15 L21 21" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" placeholder="{e(u["search_ph"])}" aria-label="{e(u["search_ph"])}" autocomplete="off"><span id="qn" class="muted small">{len(items)}</span></div>
+      <div class="cards" id="cards">{cards}</div>
+      <p class="empty muted" id="empty" hidden>{e(u["nothing"])}</p>
+    </div>
+  </div>
+</section>
+<section class="band blue">
+  <div class="wrap cta"><div><h2>{e(u["need_help_h"])}</h2><p>{e(u["need_help_p"])}</p></div><a class="btn inv" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
+</section>'''
+    desc = f'{title}: {lead}'
+    return head(lang, title, desc, path) + header(lang, path, 'catalog') + body + footer(lang)
+
+
+def page_product(lang, p):
+    u = UI[lang]
+    t = tx(p, lang)
+    cat = next(c for c in CATS if c['id'] == p['cat'])
+    path = f'products/{p["slug"]}/'
+    desc = ''.join(f'<p>{e(x)}</p>' for x in t['desc'])
+    pros = ''.join(f'<li>{e(x)}</li>' for x in t['pros'])
+    specs = ''.join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in t['specs'])
+    rel = [x for x in BYCAT[p['cat']] if x['id'] != p['id']][:4]
+    related = f'<section class="band pale"><div class="wrap"><div class="shead"><h2>{e(u["related_h"])}</h2><a class="more" href="{url(lang, "catalog/" + cat["id"] + "/")}">{e(tx(cat, lang)["label"])} →</a></div><div class="cards">{"".join(card(x, lang) for x in rel)}</div></div></section>' if rel else ''
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": t['name'], "sku": p['sku'], "description": t['summary'],
+          "category": tx(cat, lang)['label'], "url": f'{SITE}{PREFIX[lang]}{path}',
+          "brand": {"@type": "Organization", "name": next((b for a, b in p['en']['specs'] if a.lower().startswith('manufact')), 'Flexible').split(',')[0]}}
+    if p.get('image'):
+        ld['image'] = SITE + p['image']
+    extra = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+    if p.get('image'):
+        extra += f'<meta property="og:image" content="{SITE}{p["image"]}">'
+    body = f'''
+<section class="band phead slim">
+  <div class="wrap">{crumbs(lang, [(url(lang, 'catalog/'), u['nav_catalog']), (url(lang, 'catalog/' + cat['id'] + '/'), tx(cat, lang)['label']), (None, p['sku'])])}</div>
+</section>
+<section class="band prod">
+  <div class="wrap pgrid">
+    <div class="pmedia">{pimg(p, lang, 'pbig')}</div>
+    <div class="pinfo">
+      <p class="sku">{e(tx(cat, lang)["label"])} · {e(p["sku"])}</p>
+      <h1>{e(t["name"])}</h1>
+      <p class="lead">{e(t["summary"])}</p>
+      <div class="btns"><a class="btn" href="#quote">{e(u["cta_price"])}</a><a class="btn line" href="{CONFIG["whatsapp"]}" rel="noopener" target="_blank">{e(u["cta_whatsapp"])}</a></div>
+      {f'<h2 class="h3">{e(u["specs_h"])}</h2><div class="scroll"><table class="specs">{specs}</table></div>' if specs else ''}
+    </div>
+  </div>
+  <div class="wrap pdesc">
+    <div><h2 class="h3">{e(u["desc_h"])}</h2>{desc}</div>
+    {f'<div><h2 class="h3">{e(u["pros_h"])}</h2><ul class="pros">{pros}</ul></div>' if pros else ''}
+  </div>
+</section>
+{related}
+<section class="band blue" id="quote">
+  <div class="wrap qgrid"><div><h2>{e(u["price_h"])}</h2><p>{e(u["price_p"])}</p><p class="qprod">{e(t["name"])}</p></div>{form(lang, t["name"] + " (" + p["sku"] + ")")}</div>
+</section>'''
+    return head(lang, t['name'], t['summary'], path, extra) + header(lang, path, 'catalog') + body + footer(lang)
+
+
+def page_about(lang):
+    u = UI[lang]
+    vals = ''.join(f'<li><h3>{e(h)}</h3><p>{e(t)}</p></li>' for h, t in u['about_vals'])
+    paras = ''.join(f'<p>{e(x)}</p>' for x in u['about_text'])
+    cats = ''.join(f'<li><a href="{url(lang, "catalog/" + c["id"] + "/")}">{icon(c["id"], "ic sm")}{e(tx(c, lang)["label"])}</a></li>' for c in CATS)
+    body = f'''
+<section class="band phead">
+  <div class="wrap">{crumbs(lang, [(None, u["nav_about"])])}<h1>{e(u["about_h1"])}</h1><p class="lead">{e(u["about_lead"])}</p></div>
+</section>
+<section class="band">
+  <div class="wrap agrid"><div class="prose">{paras}</div><div><h2 class="h3">{e(u["about_range"])}</h2><ul class="alist">{cats}</ul></div></div>
+</section>
+<section class="band pale">
+  <div class="wrap"><div class="shead"><h2>{e(u["about_vals_h"])}</h2></div><ul class="vals">{vals}</ul></div>
+</section>
+<section class="band">
+  <div class="wrap"><div class="shead"><h2>{e(u["details_h"])}</h2></div>{details(lang)}</div>
+</section>
+<section class="band blue">
+  <div class="wrap cta"><div><h2>{e(u["need_help_h"])}</h2><p>{e(u["need_help_p"])}</p></div><a class="btn inv" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
+</section>'''
+    return head(lang, u['nav_about'], u['about_lead'], 'about/') + header(lang, 'about/', 'about') + body + footer(lang)
+
+
+def details(lang):
+    u = UI[lang]
+    rows = [(u['d_name'], u['company_legal']), (u['id_label'], CONFIG['company_id']), (u['d_form'], u['d_form_v']),
+            (u['d_reg'], CONFIG['reg_date']), (u['d_addr'], u['legal_address']), (u['d_dir'], u['director'])]
+    return '<div class="scroll"><table class="specs det">' + ''.join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in rows) + '</table></div>'
+
+
+def page_contacts(lang):
+    u = UI[lang]
+    maps = 'https://www.google.com/maps/search/?api=1&query=' + CONFIG['maps_query']
+    body = f'''
+<section class="band phead">
+  <div class="wrap">{crumbs(lang, [(None, u["nav_contacts"])])}<h1>{e(u["nav_contacts"])}</h1><p class="lead">{e(u["contacts_lead"])}</p></div>
+</section>
+<section class="band">
+  <div class="wrap kgrid">
+    <div class="kcard"><h2 class="h3">{e(u["k_phone"])}</h2><a class="big" href="tel:{CONFIG["phone_tel"]}">{e(CONFIG["phone"])}</a><a class="link" href="{CONFIG["whatsapp"]}" rel="noopener" target="_blank">WhatsApp →</a></div>
+    <div class="kcard"><h2 class="h3">Email</h2><a class="big" href="mailto:{CONFIG["email"]}">{e(CONFIG["email"])}</a><span class="muted small">{e(u["k_reply"])}</span></div>
+    <div class="kcard"><h2 class="h3">{e(u["k_addr"])}</h2><p class="big sm">{e(u["address"])}</p><a class="link" href="{maps}" rel="noopener" target="_blank">{e(u["k_map"])} →</a></div>
+    <div class="kcard"><h2 class="h3">{e(u["k_hours"])}</h2><p class="big sm">{e(u["hours"])}</p></div>
+  </div>
+</section>
+<section class="band blue" id="quote">
+  <div class="wrap qgrid"><div><h2>{e(u["quote_h"])}</h2><p>{e(u["quote_p"])}</p></div>{form(lang)}</div>
+</section>
+<section class="band">
+  <div class="wrap"><div class="shead"><h2>{e(u["details_h"])}</h2></div>{details(lang)}</div>
+</section>'''
+    return head(lang, u['nav_contacts'], u['contacts_lead'], 'contacts/') + header(lang, 'contacts/', 'contacts') + body + footer(lang)
+
+
+def page_404():
+    lang = 'en'
+    blocks = ''.join(f'<div><h1>{e(UI[l]["nf_h"])}</h1><p class="lead">{e(UI[l]["nf_p"])}</p><a class="btn inv" href="{url(l, "catalog/")}">{e(UI[l]["cta_catalog"])}</a></div>' for l in LANGS)
+    return head(lang, '404', UI[lang]['nf_p'], '404.html', '<meta name="robots" content="noindex">') + header(lang, '', '') + f'<section class="band blue nf"><div class="wrap nfgrid">{blocks}</div></section>' + footer(lang)
+
+
+# ------------------------------------------------------------------ write
+def write(path, text):
+    full = os.path.join(ROOT, path.lstrip('/'))
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def main():
+    for l in ['ru', 'en', 'ka']:
+        shutil.rmtree(os.path.join(ROOT, l), ignore_errors=True)
+    for d in ['catalog', 'products', 'about', 'contacts']:
+        shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
+    urls = []
+    for lang in LANGS:
+        pre = PREFIX[lang]
+        pages = {'': page_home(lang), 'catalog/': page_catalog(lang), 'about/': page_about(lang), 'contacts/': page_contacts(lang)}
+        for c in CATS:
+            pages[f'catalog/{c["id"]}/'] = page_catalog(lang, c)
+        for p in PRODS:
+            pages[f'products/{p["slug"]}/'] = page_product(lang, p)
+        for path, text in pages.items():
+            write(pre + path + 'index.html', text)
+            urls.append((path, lang))
+    write('/404.html', page_404())
+    seen = sorted({p for p, _ in urls})
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for p in seen:
+        for l in LANGS:
+            alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{SITE}{PREFIX[a]}{p}"/>' for a in LANGS)
+            sm.append(f'<url><loc>{SITE}{PREFIX[l]}{p}</loc><lastmod>{date.today()}</lastmod>{alts}</url>')
+    sm.append('</urlset>')
+    write('/sitemap.xml', '\n'.join(sm))
+    write('/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
+    missing = [(l, p['id']) for p in PRODS for l in LANGS if l not in p]
+    print(f'{len(urls)} pages written; products without own translation (fall back to EN): {len(missing)}')
+
+
+if __name__ == '__main__':
+    main()
