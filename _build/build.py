@@ -354,7 +354,7 @@ def page_home(lang):
     <div class="cards">{feat}</div>
   </div>
 </section>
-<section class="band deep">
+<section class="band calm">
   <div class="wrap">
     <div class="shead"><div><p class="eyebrow">{e(u["steps_kicker"])}</p><h2>{e(u["steps_h"])}</h2></div><p class="sside">{e(u["brands_p"])}</p></div>
     <ol class="steps">{steps}</ol>
