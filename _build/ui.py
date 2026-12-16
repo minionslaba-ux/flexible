@@ -2,8 +2,8 @@
 # Edit CONFIG to set real contacts, domain and the form endpoint, then run: python3 _build/build.py
 
 CONFIG = {
-    'site': 'https://minionslaba-ux.github.io/flexible',  # final address (canonical links, sitemap); set to the real domain later
-    'base': '/flexible',                    # '' for a custom domain; '/repo-name' for username.github.io/repo-name
+    'site': 'https://flexiblellc.com',     # final address (canonical links, sitemap)
+    'base': '',                             # '' for a custom domain; '/repo-name' for username.github.io/repo-name
     'phone': '+995 588 88 88 98',
     'phone_tel': '+995588888898',
     'email': 'info@flexible.ge',            # sample, replace

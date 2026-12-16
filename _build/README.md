@@ -4,7 +4,7 @@ A static site with no dependencies. GitHub Pages or any hosting serves it as is.
 
 | Address | Page |
 |---|---|
-| `/` | home (English, main language) |
+| `/` | home (English, main language); domain flexiblellc.com (file `CNAME`) |
 | `/catalog/`, `/catalog/<section>/` | catalog and sections, with search |
 | `/products/<slug>/` | product card |
 | `/about/`, `/contacts/` | about the company, contacts and company details |
