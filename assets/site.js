@@ -7,7 +7,7 @@ const menu = $('#menu'), mbtn = $('#mbtn');
 if (menu && mbtn) {
   const img = $('#mimg'), cap = $('#mcap'), sub = menu.querySelector('[data-sub]');
   const fine = matchMedia('(hover:hover) and (min-width:901px)');
-  let last = img && img.getAttribute('src'), tm;
+  let last = img && img.getAttribute('src'), tm, hideT;
   const show = el => {
     if (!img || !el.dataset.img || el.dataset.img === last) return;
     last = el.dataset.img; clearTimeout(tm); img.style.opacity = 0;
@@ -15,12 +15,14 @@ if (menu && mbtn) {
   };
   const setSub = on => { menu.classList.toggle('sub', on); sub && sub.setAttribute('aria-expanded', on); };
   const open = () => {
-    menu.inert = false; menu.classList.add('open'); document.documentElement.classList.add('mopen');
+    clearTimeout(hideT); menu.hidden = false; menu.inert = false; void menu.offsetWidth;
+    menu.classList.add('open'); document.documentElement.classList.add('mopen');
     mbtn.setAttribute('aria-expanded', 'true');
     setTimeout(() => menu.querySelector('.mclose').focus({preventScroll: true}), 60);
   };
   const close = () => {
     menu.classList.remove('open'); setSub(false); menu.inert = true;
+    hideT = setTimeout(() => { menu.hidden = true; }, 750);
     document.documentElement.classList.remove('mopen'); mbtn.setAttribute('aria-expanded', 'false'); mbtn.focus({preventScroll: true});
   };
   mbtn.addEventListener('click', open);
@@ -122,4 +124,39 @@ if (hero && !reduce) {
     });
   }
 }
+}
+
+// cookie consent
+{
+  const box = document.getElementById('ck');
+  if (box) {
+    const KEY = 'fx_consent', V = 1, form = document.getElementById('ckset');
+    const read = () => { try { const m = document.cookie.match(/(?:^|; )fx_consent=([^;]*)/); const c = m && JSON.parse(decodeURIComponent(m[1])); return c && c.v === V ? c : null; } catch (e) { return null; } };
+    const loadGA = id => {
+      if (!id || window.gtag) return;
+      const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id; document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date()); gtag('config', id, {anonymize_ip: true});
+    };
+    const apply = c => { (window.FX = window.FX || {}).consent = c; if (c.analytics) loadGA(window.FX.ga); dispatchEvent(new CustomEvent('fx:consent', {detail: c})); };
+    const save = (analytics, marketing) => {
+      const c = {v: V, necessary: true, analytics, marketing, ts: new Date().toISOString()};
+      document.cookie = KEY + '=' + encodeURIComponent(JSON.stringify(c)) + ';max-age=31536000;path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+      box.hidden = true; apply(c);
+    };
+    const btn = k => box.querySelector('[data-ck=' + k + ']');
+    const settings = on => { form.hidden = !on; btn('set').hidden = on; btn('save').hidden = !on; btn('set').setAttribute('aria-expanded', on); };
+    const open = withSettings => {
+      const c = read();
+      form.analytics.checked = !!(c && c.analytics); form.marketing.checked = !!(c && c.marketing);
+      settings(!!withSettings); box.hidden = false; btn(withSettings ? 'save' : 'all').focus({preventScroll: true});
+    };
+    btn('all').addEventListener('click', () => save(true, true));
+    btn('nec').addEventListener('click', () => save(false, false));
+    btn('set').addEventListener('click', () => settings(true));
+    btn('save').addEventListener('click', () => save(form.analytics.checked, form.marketing.checked));
+    document.querySelectorAll('.ckopen').forEach(b => b.addEventListener('click', () => open(true)));
+    const c = read();
+    if (c) apply(c); else setTimeout(() => { box.hidden = false; }, 900);
+  }
 }

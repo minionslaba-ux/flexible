@@ -8,7 +8,8 @@ CONFIG = {
     'phone_tel': '+995588888898',
     'email': 'info@flexible.ge',            # sample, replace
     'whatsapp': 'https://wa.me/995588888898',
-    'lead_url': '',                         # endpoint that accepts form POST (JSON); empty = open the visitor's mail app
+    'lead_url': '',
+    'ga_id': '',                            # Google Analytics 4 id (G-XXXX); loads only after the visitor allows analytics
     'company_id': '404842596',
     'reg_date': '10.12.2026',
     'maps_query': 'Tbilisi%2C%2016%20Akaki%20Shanidze%20St',

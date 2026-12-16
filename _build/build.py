@@ -11,6 +11,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.dirname(__file__))
 from ui import UI, CONFIG  # noqa: E402
+from privacy import PRIVACY, BANNER, UPDATED  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ['en', 'ka']
@@ -18,7 +19,10 @@ PREFIX = {'en': '/', 'ka': '/ka/'}
 LOCALE = {'ka': 'ka_GE', 'ru': 'ru_RU', 'en': 'en_US'}
 BASE = CONFIG['base'].rstrip('/')
 SITE = CONFIG['site'].rstrip('/')
-VER = date.today().strftime('%Y%m%d')
+import hashlib  # noqa: E402
+# cache-busting version: changes whenever CSS, JS or fonts change, so phones never mix new HTML with old CSS
+VER = hashlib.sha1(b''.join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', f), 'rb').read()
+                            for f in ('site.css', 'site.js', 'fonts/fonts.css'))).hexdigest()[:10]
 
 D = json.load(open(os.path.join(ROOT, '_build', 'catalog.json'), encoding='utf-8'))
 CATS = D['cats']
@@ -88,8 +92,7 @@ def head(lang, title, desc, path, extra=''):
 {alts}
 <meta property="og:type" content="website"><meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="{LOCALE[lang]}"><meta property="og:url" content="{SITE}{PREFIX[lang]}{path}">
 <link rel="icon" href="{asset('/assets/favicon.svg')}" type="image/svg+xml"><link rel="apple-touch-icon" href="{asset('/assets/apple-touch-icon.png')}"><meta name="theme-color" content="#060c2e">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{asset('/assets/fonts/fonts.css')}?v={VER}">
 <link rel="stylesheet" href="{asset('/assets/site.css')}?v={VER}">
 {extra if 'og:image' in extra else extra + chr(10) + '<meta property="og:image" content="' + SITE + '/assets/og-image.png"><meta name="twitter:card" content="summary_large_image">'}
 </head>'''
@@ -137,7 +140,7 @@ def header(lang, path, active):
     <div class="hright"><div class="lang" aria-label="Language">{langs}</div><a class="btn sm hq" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
   </div>
 </header>
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="{e(u["menu"])}" inert>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="{e(u["menu"])}" hidden inert>
   <div class="mshade" data-close></div>
   <div class="mmedia" aria-hidden="true"><img id="mimg" src="{first}" alt=""><div class="mcap"><span>Flexible</span><b id="mcap">{e(u["nav_home"])}</b></div></div>
   <div class="mpanel">
@@ -176,9 +179,10 @@ def footer(lang):
       <p class="muted">{e(u["company_legal"])} · {e(u["id_label"])} {CONFIG["company_id"]}</p>
     </div>
   </div>
-  <div class="wrap fbot"><span>© {date.today().year} {e(u["company_legal"])} · <a href="{url(lang, 'sitemap/')}">{e(u["sm_h"])}</a></span><span>{e(u["foot_note"])}</span></div>
+  <div class="wrap fbot"><span>© {date.today().year} {e(u["company_legal"])} · <a href="{url(lang, 'sitemap/')}">{e(u["sm_h"])}</a> · <a href="{url(lang, 'privacy/')}">{e(PRIVACY[lang]["title"])}</a> · <button class="linkbtn ckopen" type="button">{e(BANNER[lang]["ck_link"])}</button></span><span>{e(u["foot_note"])}</span></div>
 </footer>
-<script>window.FX={{lang:"{lang}",base:"{BASE}",lead:"{CONFIG["lead_url"]}",email:"{CONFIG["email"]}",t:{json.dumps({k: u[k] for k in ("form_ok", "form_err", "form_mail", "nothing")}, ensure_ascii=False)}}};</script>
+{cookie_banner(lang)}
+<script>window.FX={{lang:"{lang}",base:"{BASE}",lead:"{CONFIG["lead_url"]}",email:"{CONFIG["email"]}",ga:"{CONFIG.get("ga_id", "")}",t:{json.dumps({k: u[k] for k in ("form_ok", "form_err", "form_mail", "nothing")}, ensure_ascii=False)}}};</script>
 <script src="{asset('/assets/site.js')}?v={VER}" defer></script>
 </body>
 </html>'''
@@ -215,7 +219,7 @@ def form(lang, product=None):
   <label>{e(u["f_email"])}<input id="f-email" name="email" type="email" autocomplete="email"></label>
   {topic}
   <label class="full">{e(u["f_msg"])}<textarea id="f-msg" name="message" rows="4" placeholder="{e(u["f_msg_ph"])}"></textarea></label>
-  <div class="full frow"><button class="btn" type="submit">{e(u["f_send"])}</button><p class="muted small">{e(u["f_consent"])}</p></div>
+  <div class="full frow"><button class="btn" type="submit">{e(u["f_send"])}</button><p class="muted small">{e(BANNER[lang]["f_consent"]).replace("{link}", f'<a href="{url(lang, "privacy/")}">{e(BANNER[lang]["f_link"])}</a>')}</p></div>
   <p class="full fstatus" id="f-status" role="status" aria-live="polite"></p>
 </form>'''
 
@@ -512,6 +516,59 @@ def page_sitemap(lang):
     return head(lang, u['sm_h'], u['sm_lead'], 'sitemap/') + header(lang, 'sitemap/', '') + body + footer(lang)
 
 
+def page_privacy(lang):
+    u, P = UI[lang], PRIVACY[lang]
+    email = f'<a href="mailto:{CONFIG["email"]}">{e(CONFIG["email"])}</a>'
+    phone = f'<a href="tel:{CONFIG["phone_tel"]}">{e(CONFIG["phone"])}</a>'
+    fill = lambda t: e(t.format(company=u['company_legal'], id=CONFIG['company_id'], address=u['legal_address'], site=SITE.split('//')[1],
+                                email='\x00E', phone='\x00P', updated=UPDATED)).replace('\x00E', email).replace('\x00P', phone)
+    head_row = ''.join(f'<th scope="col">{e(h)}</th>' for h in P['cookie_head'])
+    rows = ''.join('<tr>' + ''.join(f'<td>{e(c)}</td>' for c in r) + '</tr>' for r in P['cookies'])
+    table = f'<div class="scroll"><table class="specs ctab"><thead><tr>{head_row}</tr></thead><tbody>{rows}</tbody></table></div>'
+    out = ''
+    for h, blocks in P['sections']:
+        body = ''
+        for b in blocks:
+            if b == 'COOKIE_TABLE':
+                body += table
+            elif isinstance(b, list):
+                body += '<ul>' + ''.join(f'<li>{fill(x)}</li>' for x in b) + '</ul>'
+            else:
+                body += f'<p>{fill(b)}</p>'
+        out += f'<section><h2 class="h3">{e(h)}</h2>{body}</section>'
+    body = f'''
+<section class="band phead">
+  <div class="wrap">{crumbs(lang, [(None, P["title"])])}<h1>{e(P["title"])}</h1><p class="lead">{fill(P["lead"])}</p></div>
+</section>
+<section class="band">
+  <div class="wrap legal"><p class="upd">{e(P["updated"])}: <time datetime="{UPDATED}">{UPDATED}</time></p>{out}
+  <p><button class="btn line ckopen" type="button">{e(BANNER[lang]["ck_link"])}</button></p></div>
+</section>'''
+    return head(lang, P['title'], fill(P['lead']), 'privacy/') + header(lang, 'privacy/', '') + body + footer(lang)
+
+
+def cookie_banner(lang):
+    b = BANNER[lang]
+    cats = ''
+    for k, t, d in b['ck_cats']:
+        fixed = k == 'necessary'
+        cats += (f'<label class="ckcat"><span><b>{e(t)}</b><small>{e(d)}</small></span>'
+                 f'<input type="checkbox" name="{k}"{" checked disabled" if fixed else ""}><i class="sw" aria-hidden="true"></i></label>')
+    return f'''<div class="ck" id="ck" role="dialog" aria-labelledby="ck-h" aria-live="polite" hidden>
+  <div class="ckin">
+    <h2 id="ck-h">{e(b["ck_h"])}</h2>
+    <p>{e(b["ck_p"])} <a href="{url(lang, 'privacy/')}">{e(b["ck_more"])}</a></p>
+    <form class="ckset" id="ckset" hidden>{cats}</form>
+    <div class="ckbtns">
+      <button class="btn sm" type="button" data-ck="all">{e(b["ck_all"])}</button>
+      <button class="btn sm line" type="button" data-ck="nec">{e(b["ck_nec"])}</button>
+      <button class="btn sm line" type="button" data-ck="set" aria-controls="ckset" aria-expanded="false">{e(b["ck_set"])}</button>
+      <button class="btn sm" type="button" data-ck="save" hidden>{e(b["ck_save"])}</button>
+    </div>
+  </div>
+</div>'''
+
+
 def page_404():
     lang = 'en'
     blocks = ''.join(f'<div><h1>{e(UI[l]["nf_h"])}</h1><p class="lead">{e(UI[l]["nf_p"])}</p><a class="btn inv" href="{url(l, "catalog/")}">{e(UI[l]["cta_catalog"])}</a></div>' for l in LANGS)
@@ -529,12 +586,12 @@ def write(path, text):
 def main():
     for l in ['ru', 'en', 'ka']:
         shutil.rmtree(os.path.join(ROOT, l), ignore_errors=True)
-    for d in ['catalog', 'products', 'about', 'contacts', 'sitemap']:
+    for d in ['catalog', 'products', 'about', 'contacts', 'sitemap', 'privacy']:
         shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
     urls = []
     for lang in LANGS:
         pre = PREFIX[lang]
-        pages = {'': page_home(lang), 'catalog/': page_catalog(lang), 'about/': page_about(lang), 'contacts/': page_contacts(lang), 'sitemap/': page_sitemap(lang)}
+        pages = {'': page_home(lang), 'catalog/': page_catalog(lang), 'about/': page_about(lang), 'contacts/': page_contacts(lang), 'sitemap/': page_sitemap(lang), 'privacy/': page_privacy(lang)}
         for c in CATS:
             pages[f'catalog/{c["id"]}/'] = page_catalog(lang, c)
         for p in PRODS:
