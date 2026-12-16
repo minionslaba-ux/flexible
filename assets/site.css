@@ -572,3 +572,10 @@ p{text-wrap:pretty}h1,h2,h3{text-wrap:balance}
 .pmedia{animation:none!important}
 @media(max-width:560px){.band{padding-block:56px}.phead{padding-block:40px 44px}}
 @media(min-width:861px){.pgrid{align-items:start}.pmedia{top:104px}}
+/* placeholders carry the logo mark */
+.ph{background:var(--field)}
+.ph::before{background:radial-gradient(circle,light-dark(#15171c14,#ffffff12) 1.2px,transparent 1.5px) 0 0/12px 12px}
+.ph .phi{width:30%;max-width:120px;height:auto;aspect-ratio:1;filter:drop-shadow(0 14px 22px #060c2e2e)}
+.ph span{font:500 13px/1.3 var(--f);letter-spacing:.02em;color:var(--soft)}
+.cimg .ph .phi{width:34%}
+@media(max-width:560px){.cimg .ph .phi{width:46px;height:46px}}
