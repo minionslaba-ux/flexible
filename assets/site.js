@@ -2,12 +2,46 @@
 const FX = window.FX || {t: {}};
 const $ = s => document.querySelector(s);
 
-// mobile menu
-const burger = $('#burger'), nav = $('#nav');
-if (burger && nav) burger.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  burger.setAttribute('aria-expanded', open);
-});
+// overlay menu
+const menu = $('#menu'), mbtn = $('#mbtn');
+if (menu && mbtn) {
+  const img = $('#mimg'), cap = $('#mcap'), sub = menu.querySelector('[data-sub]');
+  const fine = matchMedia('(hover:hover) and (min-width:901px)');
+  let last = img && img.getAttribute('src'), tm;
+  const show = el => {
+    if (!img || !el.dataset.img || el.dataset.img === last) return;
+    last = el.dataset.img; clearTimeout(tm); img.style.opacity = 0;
+    tm = setTimeout(() => { img.src = last; cap.textContent = el.dataset.cap; img.style.opacity = 1; }, 180);
+  };
+  const setSub = on => { menu.classList.toggle('sub', on); sub && sub.setAttribute('aria-expanded', on); };
+  const open = () => {
+    menu.inert = false; menu.classList.add('open'); document.documentElement.classList.add('mopen');
+    mbtn.setAttribute('aria-expanded', 'true');
+    setTimeout(() => menu.querySelector('.mclose').focus({preventScroll: true}), 60);
+  };
+  const close = () => {
+    menu.classList.remove('open'); setSub(false); menu.inert = true;
+    document.documentElement.classList.remove('mopen'); mbtn.setAttribute('aria-expanded', 'false'); mbtn.focus({preventScroll: true});
+  };
+  mbtn.addEventListener('click', open);
+  menu.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
+  menu.querySelector('[data-back]').addEventListener('click', () => { setSub(false); sub.focus(); });
+  if (sub) sub.addEventListener('click', () => {
+    const on = !menu.classList.contains('sub'); setSub(on);
+    if (on && !fine.matches) setTimeout(() => menu.querySelector('.mall').focus({preventScroll: true}), 350);
+  });
+  menu.querySelectorAll('[data-img]').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      show(el);
+      if (fine.matches && el.classList.contains('mi')) setSub(el === sub);
+    });
+    el.addEventListener('focus', () => show(el));
+  });
+  addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape' || !menu.classList.contains('open')) return;
+    if (menu.classList.contains('sub') && !fine.matches) setSub(false); else close();
+  });
+}
 
 // remember the chosen language
 document.querySelectorAll('.lang a').forEach(a => a.addEventListener('click', () => {

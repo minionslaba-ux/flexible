@@ -95,23 +95,67 @@ def head(lang, title, desc, path, extra=''):
 </head>'''
 
 
+ARROW = '<svg class="ma" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+BACK = '<svg class="ma" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+
+
+def menu_img(key):
+    """Picture shown next to the menu item."""
+    pick = {'': 1, 'about/': 16, 'contacts/': 19, 'sitemap/': 9}
+    if key.startswith('cat:'):
+        p = next((x for x in PRODS if x['cat'] == key[4:] and x.get('image')), None)
+    else:
+        p = next((x for x in PRODS if x['id'] == pick.get(key) and x.get('image')), None)
+    p = p or next(x for x in PRODS if x.get('image'))
+    return asset(p['image'])
+
+
 def header(lang, path, active):
     u = UI[lang]
     nav = [('', u['nav_home'], 'home'), ('catalog/', u['nav_catalog'], 'catalog'),
-           ('about/', u['nav_about'], 'about'), ('contacts/', u['nav_contacts'], 'contacts')]
-    links = ''.join(f'<a href="{url(lang, p)}"{" aria-current=page" if k == active else ""}>{e(t)}</a>' for p, t, k in nav)
+           ('about/', u['nav_about'], 'about'), ('contacts/', u['nav_contacts'], 'contacts'), ('sitemap/', u['sm_h'], 'sitemap')]
+    items = ''
+    for i, (pth, t, k) in enumerate(nav):
+        cur = ' aria-current="page"' if k == active else ''
+        if k == 'catalog':
+            items += f'<li style="--n:{i}"><button class="mi" type="button" data-sub aria-expanded="false" aria-controls="msub" data-img="{menu_img("cat:" + CATS[0]["id"])}" data-cap="{e(t)}"><span>{e(t)}</span>{ARROW}</button></li>'
+        else:
+            items += f'<li style="--n:{i}"><a class="mi" href="{url(lang, pth)}"{cur} data-img="{menu_img(pth)}" data-cap="{e(t)}"><span>{e(t)}</span>{ARROW}</a></li>'
+    cats = ''
+    for i, c in enumerate(CATS):
+        n = sum(1 for p in PRODS if p['cat'] == c['id'])
+        lab = tx(c, lang)['label']
+        cats += f'<li style="--n:{i}"><a class="mc" href="{url(lang, "catalog/" + c["id"] + "/")}" data-img="{menu_img("cat:" + c["id"])}" data-cap="{e(lab)}"><span>{e(lab)}</span><em>{n}</em></a></li>'
     langs = ''.join(f'<a href="{url(l, path)}" hreflang="{l}" lang="{l}"{" aria-current=true" if l == lang else ""} data-lang="{l}">{UI[l]["lang_short"]}</a>' for l in LANGS)
+    first = menu_img('')
     return f'''<body>
 <a class="skip" href="#main">{e(u["skip"])}</a>
 <header class="top">
   <div class="bar">
+    <button class="mbtn" id="mbtn" type="button" aria-controls="menu" aria-expanded="false"><span class="mic" aria-hidden="true"><i></i><i></i></span><span class="mlbl">{e(u["menu"])}</span></button>
     <a class="logo" href="{url(lang)}">{LOGO}<span class="vh">Flexible</span><small>{e(u["tagline"])}</small></a>
-    <nav class="nav" id="nav" aria-label="{e(u["menu"])}">{links}</nav>
-    <div class="lang" aria-label="Language">{langs}</div>
-    <a class="btn sm" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a>
-    <button class="burger" id="burger" aria-controls="nav" aria-expanded="false" aria-label="{e(u["menu"])}"><i></i><i></i><i></i></button>
+    <div class="hright"><div class="lang" aria-label="Language">{langs}</div><a class="btn sm hq" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
   </div>
 </header>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="{e(u["menu"])}" inert>
+  <div class="mshade" data-close></div>
+  <div class="mmedia" aria-hidden="true"><img id="mimg" src="{first}" alt=""><div class="mcap"><span>Flexible</span><b id="mcap">{e(u["nav_home"])}</b></div></div>
+  <div class="mpanel">
+    <div class="mhead"><button class="mclose" type="button" data-close><span class="mic x" aria-hidden="true"><i></i><i></i></span><span>{e(u["m_close"])}</span></button></div>
+    <nav aria-label="{e(u["menu"])}"><ul class="mlist">{items}</ul></nav>
+    <div class="mfoot">
+      <a class="mphone" href="tel:{CONFIG["phone_tel"]}">{e(CONFIG["phone"])}</a>
+      <a href="mailto:{CONFIG["email"]}">{e(CONFIG["email"])}</a>
+      <div class="mrow"><div class="lang" aria-label="Language">{langs}</div><a class="btn sm" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
+    </div>
+  </div>
+  <div class="msub" id="msub">
+    <button class="mback" type="button" data-back>{BACK}<span>{e(u["m_back"])}</span></button>
+    <p class="mkick">{e(u["nav_catalog"])}</p>
+    <a class="mall" href="{url(lang, 'catalog/')}"><span>{e(u["m_all"])}</span><em>{len(PRODS)}</em></a>
+    <ul class="mcats">{cats}</ul>
+  </div>
+</div>
 <main id="main">'''
 
 
