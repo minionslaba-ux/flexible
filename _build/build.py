@@ -263,7 +263,7 @@ HERO_SVG = '''<svg class="hero-art" viewBox="0 0 640 560" role="img" aria-labell
 <path class="flow" d="M640 344 L462 344 Q414 346 398 376 L300 560" fill="none" stroke="#ff5a1f" stroke-width="8" stroke-dasharray="26 18 10 30"/>
 <path class="flow" d="M640 344 L462 344 Q414 346 398 376 L300 560" fill="none" stroke="#1240e0" stroke-width="8" stroke-dasharray="0 44 14 26" opacity=".9"/>
 <!-- labels -->
-<g font-family="Inter,'Noto Sans Georgian',sans-serif" font-size="14" font-weight="600" fill="#ffffff">
+<g font-family="'Albert Sans','Noto Sans Georgian',sans-serif" font-size="14" font-weight="600" fill="#ffffff">
  <g><path d="M120 96 L96 50 H30" stroke="#9fb3ff" fill="none"/><circle cx="120" cy="96" r="4" fill="#ff5a1f"/><text x="30" y="40">{l_ink}</text></g>
  <g><path d="M250 162 L300 104 H430" stroke="#9fb3ff" fill="none"/><circle cx="250" cy="162" r="4" fill="#ff5a1f"/><text x="306" y="94">{l_anilox}</text></g>
  <g><path d="M412 258 L446 206 H610" stroke="#9fb3ff" fill="none"/><circle cx="412" cy="258" r="4" fill="#ff5a1f"/><text x="450" y="196">{l_plate}</text></g>
