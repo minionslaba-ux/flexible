@@ -160,3 +160,33 @@ if (hero && !reduce) {
     if (c) apply(c); else setTimeout(() => { box.hidden = false; }, 900);
   }
 }
+
+// scroll up / down capsule
+{
+  const box = document.getElementById('scr');
+  if (box) {
+    const up = box.querySelector('[data-scr=up]'), down = box.querySelector('[data-scr=down]');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const head = () => (document.querySelector('.top') || {offsetHeight: 0}).offsetHeight;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, y / max) : 0;
+      box.style.setProperty('--p', p.toFixed(4));
+      box.classList.toggle('on', max > innerHeight * .5 && y > innerHeight * .45);
+      up.disabled = y < 8; down.disabled = y > max - 8;
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, {passive: true});
+    addEventListener('resize', update);
+    up.addEventListener('click', () => scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'}));
+    down.addEventListener('click', () => {
+      const h = head() + 8;
+      const blocks = [...document.querySelectorAll('main > section, main > div > section, footer')];
+      const next = blocks.find(el => el.getBoundingClientRect().top > h + 4);
+      const top = next ? next.getBoundingClientRect().top + scrollY - h + 8 : document.documentElement.scrollHeight;
+      scrollTo({top, behavior: calm.matches ? 'auto' : 'smooth'});
+    });
+    update();
+  }
+}

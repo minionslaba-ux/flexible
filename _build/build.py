@@ -185,6 +185,7 @@ def footer(lang):
   <div class="wrap fbot"><span>© {date.today().year} {e(u["company_legal"])} · <a href="{url(lang, 'sitemap/')}">{e(u["sm_h"])}</a> · <a href="{url(lang, 'privacy/')}">{e(PRIVACY[lang]["title"])}</a> · <button class="linkbtn ckopen" type="button">{e(BANNER[lang]["ck_link"])}</button></span><span>{e(u["foot_note"])}</span></div>
 </footer>
 {cookie_banner(lang)}
+<div class="scr" id="scr"><button class="scrb" type="button" data-scr="up" aria-label="{e(u["to_top"])}" title="{e(u["to_top"])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><span class="scrbar" aria-hidden="true"><i></i></span><button class="scrb" type="button" data-scr="down" aria-label="{e(u["to_next"])}" title="{e(u["to_next"])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
 <script>window.FX={{lang:"{lang}",base:"{BASE}",lead:"{CONFIG["lead_url"]}",email:"{CONFIG["email"]}",ga:"{CONFIG.get("ga_id", "")}",t:{json.dumps({k: u[k] for k in ("form_ok", "form_err", "form_mail", "nothing")}, ensure_ascii=False)}}};</script>
 <script src="{asset('/assets/site.js')}?v={VER}" defer></script>
 </body>

@@ -579,3 +579,20 @@ p{text-wrap:pretty}h1,h2,h3{text-wrap:balance}
 .ph span{font:500 13px/1.3 var(--f);letter-spacing:.02em;color:var(--soft)}
 .cimg .ph .phi{width:34%}
 @media(max-width:560px){.cimg .ph .phi{width:46px;height:46px}}
+
+/* ===== scroll up / down capsule ===== */
+.scr{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 22px 44px -24px #060c2e73,0 2px 6px -2px #060c2e1f;opacity:0;transform:translateY(18px) scale(.94);pointer-events:none;transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1)}
+.scr.on{opacity:1;transform:none;pointer-events:auto}
+.scrb{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;transition:background .25s,color .25s,opacity .25s}
+.scrb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.scrb:hover{background:var(--ink);color:var(--bg)}
+.scrb[data-scr=up]:hover svg{transform:translateY(-2px)}
+.scrb[data-scr=down]:hover svg{transform:translateY(2px)}
+.scrb:active{transform:scale(.94)}
+.scrb[disabled]{opacity:.28;pointer-events:none}
+.scrbar{position:relative;width:2px;height:30px;border-radius:2px;background:var(--line);overflow:hidden}
+.scrbar i{position:absolute;inset:0;background:linear-gradient(var(--c),var(--a));transform-origin:top;transform:scaleY(var(--p,0));border-radius:2px}
+html.mopen .scr,.ck:not([hidden])~.scr{opacity:0;pointer-events:none;transform:translateY(18px) scale(.94)}
+@media(max-width:560px){.scr{right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));padding:4px}.scrb{width:40px;height:40px}.scrbar{height:22px}}
+@media (hover:none){.scrb:hover{background:transparent;color:var(--ink)}}
+@media (prefers-reduced-motion:reduce){.scr,.scrb svg{transition:none}}
