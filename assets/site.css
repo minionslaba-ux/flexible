@@ -483,3 +483,16 @@ html.mopen{overflow:hidden}
 .menu[hidden]{display:none}
 .ckbtns [hidden]{display:none}
 @media(min-width:901px){.mbtn{font-size:19px;gap:18px;letter-spacing:.2em}.mbtn .mic{width:32px;height:14px}.mbtn .mic i:first-child{width:32px}.mbtn .mic i:last-child{width:21px}.mbtn:hover .mic i:last-child{width:32px}.mbtn:hover .mic i:first-child{width:21px}.mclose{font-size:16px}}
+
+/* header logo: bigger, tagline as a ticker */
+.top .logo{column-gap:12px}
+.top .logo .mark{width:52px;height:52px}
+.top .logo .word{height:25px}
+.tick{position:relative;width:129px;overflow:hidden;white-space:nowrap;display:flex!important;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.tick span{flex:none;padding-right:.35em;animation:tick 14s linear infinite}
+.tick i{font-style:normal;color:var(--a);padding:0 .25em}
+.logo:hover .tick span{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-100%)}}
+@media(max-width:560px){.top .logo .mark{width:42px;height:42px}.top .logo .word{height:21px}}
+@media (prefers-reduced-motion:reduce){.tick span{animation:none}}
+@media(max-width:560px){.logo small.tick{display:none!important}}

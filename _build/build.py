@@ -136,7 +136,7 @@ def header(lang, path, active):
 <header class="top">
   <div class="bar">
     <button class="mbtn" id="mbtn" type="button" aria-controls="menu" aria-expanded="false"><span class="mic" aria-hidden="true"><i></i><i></i></span><span class="mlbl">{e(u["menu"])}</span></button>
-    <a class="logo" href="{url(lang)}">{LOGO}<span class="vh">Flexible</span><small>{e(u["tagline"])}</small></a>
+    <a class="logo" href="{url(lang)}">{LOGO}<span class="vh">Flexible</span><small class="tick" aria-label="{e(u["tagline"])}"><span aria-hidden="true">{(e(u["tagline"]) + " <i>•</i> ") * 3}</span><span aria-hidden="true">{(e(u["tagline"]) + " <i>•</i> ") * 3}</span></small></a>
     <div class="hright"><div class="lang" aria-label="Language">{langs}</div><a class="btn sm hq" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
   </div>
 </header>
