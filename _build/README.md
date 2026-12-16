@@ -26,3 +26,14 @@ You only need Python 3. The build takes about a second and writes every page, `s
 ## Requests
 
 If `CONFIG['lead_url']` is set, the form sends JSON to that address with a POST request. If it is empty, the form opens the visitor's mail app with a ready-made email to `CONFIG['email']`.
+
+## Logo
+
+`assets/brand/` holds the logo files:
+
+- `flexible-logo.svg`: main logo for light backgrounds; `flexible-logo-white.svg` for dark ones; `flexible-logo-mono.svg` in a single colour.
+- `flexible-mark*.svg`: the mark alone (an F around a roller) in blue, navy and white versions.
+- `flexible-wordmark.svg`: the lettering alone.
+- PNG: the mark at 512 and 1024 px, the logo 1772 px wide (transparent and on white).
+
+Colours: cobalt `#1240e0`, orange `#ff5a1f`, navy `#060c2e`. The lettering is set in Unbounded Bold and converted to outlines.
