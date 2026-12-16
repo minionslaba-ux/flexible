@@ -484,7 +484,7 @@ def main():
             sm.append(f'<url><loc>{SITE}{PREFIX[l]}{p}</loc><lastmod>{date.today()}</lastmod>{alts}</url>')
     sm.append('</urlset>')
     write('/sitemap.xml', '\n'.join(sm))
-    write('/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
+    write('/robots.txt', f'User-agent: *\nAllow: /\nDisallow: /_build/\nDisallow: /404.html\n\nSitemap: {SITE}/sitemap.xml\n')
     missing = [(l, p['id']) for p in PRODS for l in LANGS if l not in p]
     print(f'{len(urls)} pages written; products without own translation (fall back to EN): {len(missing)}')
 
