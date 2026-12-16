@@ -54,3 +54,38 @@ if (f) f.addEventListener('submit', async ev => {
   st.textContent = FX.t.form_mail;
 });
 }
+
+// motion: count-up figures and pointer parallax in the hero
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hero = document.querySelector('.hero');
+if (hero && !reduce) {
+  for (const b of hero.querySelectorAll('.figs b')) {
+    const end = parseInt(b.textContent, 10);
+    if (!end) continue;
+    const t0 = performance.now(), dur = 1400;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      b.textContent = Math.round(end * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    b.textContent = '0';
+    requestAnimationFrame(step);
+  }
+  if (matchMedia('(pointer: fine)').matches) {
+    let raf = 0;
+    hero.addEventListener('pointermove', ev => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = hero.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+        hero.style.setProperty('--mx', (x - .5).toFixed(3));
+        hero.style.setProperty('--my', (y - .5).toFixed(3));
+        hero.style.setProperty('--px', (x * 100).toFixed(1));
+        hero.style.setProperty('--py', (y * 100).toFixed(1));
+      });
+    });
+  }
+}
+}
