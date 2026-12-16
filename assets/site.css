@@ -482,3 +482,4 @@ html.mopen{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.ck{animation:none}}
 .menu[hidden]{display:none}
 .ckbtns [hidden]{display:none}
+@media(min-width:901px){.mbtn{font-size:19px;gap:18px;letter-spacing:.2em}.mbtn .mic{width:32px;height:14px}.mbtn .mic i:first-child{width:32px}.mbtn .mic i:last-child{width:21px}.mbtn:hover .mic i:last-child{width:32px}.mbtn:hover .mic i:first-child{width:21px}.mclose{font-size:16px}}
