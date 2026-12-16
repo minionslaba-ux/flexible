@@ -4,10 +4,10 @@
 CONFIG = {
     'site': 'https://minionslaba-ux.github.io/flexible',  # final address (canonical links, sitemap); set to the real domain later
     'base': '/flexible',                    # '' for a custom domain; '/repo-name' for username.github.io/repo-name
-    'phone': '+995 555 00 00 00',           # sample, replace
-    'phone_tel': '+995555000000',
+    'phone': '+995 588 88 88 98',
+    'phone_tel': '+995588888898',
     'email': 'info@flexible.ge',            # sample, replace
-    'whatsapp': 'https://wa.me/995555000000',
+    'whatsapp': 'https://wa.me/995588888898',
     'lead_url': '',                         # endpoint that accepts form POST (JSON); empty = open the visitor's mail app
     'company_id': '404842596',
     'reg_date': '10.12.2026',
@@ -68,7 +68,7 @@ UI = {
  'k_phone': 'ტელეფონი', 'k_addr': 'მისამართი', 'k_map': 'რუკაზე ნახვა', 'k_hours': 'სამუშაო საათები', 'hours': 'ორშ–პარ, 10:00–19:00',
  'k_reply': 'ვპასუხობთ სამუშაო დღის განმავლობაში',
  'foot_about': 'ფლექსოგრაფიული ფირფიტები, ქიმია, ოსნასტკა და ფორმების დამზადების აღჭურვილობა საქართველოში.',
- 'foot_note': 'ტელეფონი და ელფოსტა — ნიმუში, შეიცვლება რეალურით.',
+ 'foot_note': 'ელფოსტა — ნიმუში, შეიცვლება რეალურით.',
  'nf_h': 'გვერდი ვერ მოიძებნა', 'nf_p': 'შესაძლოა ბმული მოძველდა. სცადეთ კატალოგი.',
 },
 'ru': {
@@ -121,7 +121,7 @@ UI = {
  'k_phone': 'Телефон', 'k_addr': 'Адрес', 'k_map': 'Открыть на карте', 'k_hours': 'Часы работы', 'hours': 'Пн–Пт, 10:00–19:00',
  'k_reply': 'Отвечаем в течение рабочего дня',
  'foot_about': 'Флексографские пластины, химия, оснастка и оборудование для изготовления форм в Грузии.',
- 'foot_note': 'Телефон и email указаны для примера и будут заменены.',
+ 'foot_note': 'Email указан для примера и будет заменён.',
  'nf_h': 'Страница не найдена', 'nf_p': 'Возможно, ссылка устарела. Загляните в каталог.',
 },
 'en': {
@@ -174,7 +174,7 @@ UI = {
  'k_phone': 'Phone', 'k_addr': 'Address', 'k_map': 'Open in maps', 'k_hours': 'Hours', 'hours': 'Mon–Fri, 10:00–19:00',
  'k_reply': 'We reply within one working day',
  'foot_about': 'Flexographic plates, chemistry, tooling and platemaking equipment in Georgia.',
- 'foot_note': 'Phone and email are samples, to be replaced.',
+ 'foot_note': 'Email is a sample, to be replaced.',
  'nf_h': 'Page not found', 'nf_p': 'The link may be out of date. Try the catalog.',
 },
 }
