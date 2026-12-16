@@ -660,3 +660,9 @@ ol.flow p{font-size:14px;line-height:1.5}
  ol.flow li::before{left:0!important}
 }
 @media(max-width:700px){ol.flow{padding-top:6px}ol.flow li::before{top:-4.5px}}
+/* photo surfaces stay light in both schemes so product shots never sink into the dark */
+:root{--photo:light-dark(#f4f2ee,#e9e6e0)}
+.bimg,.tile.mid .bimg,.cimg,.chimg,.pmedia{background:var(--photo)}
+.cimg{border-color:light-dark(#ece8e0,#2a3050)}
+.pmedia{border-color:light-dark(#ece8e0,#2a3050)}
+.bimg .ph,.cimg .ph,.pmedia .ph{background:var(--field)}
