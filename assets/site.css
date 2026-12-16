@@ -343,3 +343,22 @@ ol.flow li:hover .fic{animation:wiggle .6s ease}
 }
 @media(prefers-reduced-motion:reduce){.hero::before,.hero::after,.phead::after,.deep::before,.qband::before,.qband::after,.foot::after,.btn.hot::after,ol.flow li::after{animation:none!important}.hart svg,.chips{transform:none!important}
  .shead,ol.flow li,.tile,.cards .card,.steps li,.vals li,.kcard,.qform,.pdesc>div,.prose,.alist,.specs tr,.pmedia,.htext>*,.hart{animation:none!important}}
+
+/* logo: halftone dots print in one after another */
+.logo .mark circle{transform-box:fill-box;transform-origin:center;animation:dotpop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i,0)*55ms + .15s)}
+.logo:hover .mark circle{animation:dotpop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i,0)*35ms)}
+@keyframes dotpop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+.foot .logo .mark rect{stroke:rgba(255,255,255,.16);stroke-width:2}
+@media (prefers-reduced-motion:reduce){.logo .mark circle{animation:none}}
+
+/* site map */
+.fbot a{color:inherit}
+.smtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-bottom:40px}
+.smmain,.smcat ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.smmain a,.smcat li a{color:var(--ink,#060c2e);text-decoration:none;border-bottom:1px solid transparent}
+.smmain a:hover,.smcat li a:hover{color:#1240e0;border-color:currentColor}
+.smgrid{columns:3 280px;column-gap:32px}
+.smcat{break-inside:avoid;margin:0 0 30px;padding:20px 22px;background:#fff;border:1px solid #e3e8fb;border-radius:18px}
+.smcat h2 a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.smcat li{font-size:14px;line-height:1.35}
+.logo{justify-content:start}
