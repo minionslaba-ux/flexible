@@ -82,14 +82,14 @@ def head(lang, title, desc, path, extra=''):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(full)}</title>
-<meta name="claude:search" content="Website of Flexible LLC, a Tbilisi supplier of flexographic prepress equipment and materials: printing plates, chemistry, press tooling, mounting, platemaking machines and colour control. Visitors browse a catalog of product cards, read about the company and send a quote request. Cobalt-and-white engineering datasheet look with a drawn flexo print unit, in Georgian, Russian and English.">
+<meta name="claude:search" content="Website of Flexible LLC, a Tbilisi supplier of flexographic prepress equipment and materials: printing plates, chemistry, press tooling, mounting, platemaking machines and colour control. Visitors browse a catalog of product cards, read about the company and send a quote request. Deep navy and cobalt look with an animated flexo print unit, a process line from file to print, a photo mosaic of catalog sections and a brand ticker, in English and Georgian.">
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}{PREFIX[lang]}{path}">
 {alts}
 <meta property="og:type" content="website"><meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="{LOCALE[lang]}"><meta property="og:url" content="{SITE}{PREFIX[lang]}{path}">
 <link rel="icon" href="{asset('/assets/favicon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{asset('/assets/site.css')}?v={VER}">
 {extra}
 </head>'''
@@ -176,99 +176,140 @@ def form(lang, product=None):
 </form>'''
 
 
-HERO_SVG = '''<svg class="hero-art" viewBox="0 0 640 520" role="img" aria-labelledby="ha-t">
+HERO_SVG = '''<svg class="hero-art" viewBox="0 0 640 560" role="img" aria-labelledby="ha-t">
 <title id="ha-t">{title}</title>
 <defs>
- <linearGradient id="g-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eefc"/><stop offset="1" stop-color="#9fb0e6"/></linearGradient>
- <linearGradient id="g-plate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#e2420f"/></linearGradient>
- <linearGradient id="g-web" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
- <pattern id="p-anilox" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><rect width="7" height="7" fill="#c9d3f5"/><circle cx="3.5" cy="3.5" r="2.1" fill="#7f93d6"/></pattern>
+ <linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6ff"/><stop offset=".55" stop-color="#b9c6f3"/><stop offset="1" stop-color="#6d82d8"/></linearGradient>
+ <linearGradient id="g-plate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a55"/><stop offset="1" stop-color="#d93b0b"/></linearGradient>
+ <linearGradient id="g-imp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3fa8"/><stop offset="1" stop-color="#0a1450"/></linearGradient>
+ <linearGradient id="g-cham" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26357f"/><stop offset="1" stop-color="#0b1340"/></linearGradient>
+ <pattern id="p-anilox" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><rect width="8" height="8" fill="#dfe6ff"/><circle cx="4" cy="4" r="2.5" fill="#7d91dc"/></pattern>
+ <pattern id="p-relief" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.2" fill="#ffffff" fill-opacity=".35"/></pattern>
+ <radialGradient id="g-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3f6bff" stop-opacity=".55"/><stop offset="1" stop-color="#3f6bff" stop-opacity="0"/></radialGradient>
 </defs>
-<g stroke="#ffffff" stroke-opacity=".14">
- <path d="M0 80 H640 M0 160 H640 M0 240 H640 M0 320 H640 M0 400 H640 M0 480 H640"/>
- <path d="M80 0 V520 M160 0 V520 M240 0 V520 M320 0 V520 M400 0 V520 M480 0 V520 M560 0 V520"/>
-</g>
+<circle cx="330" cy="300" r="270" fill="url(#g-glow)"/>
+<!-- floor shadows -->
+<ellipse cx="330" cy="410" rx="120" ry="14" fill="#000" opacity=".25"/>
 <!-- ink chamber -->
-<path d="M70 118 L150 92 L176 150 L96 176 Z" fill="#0a1a6b"/>
-<path d="M96 176 L176 150 L170 160 L100 182 Z" fill="#ff5a1f"/>
-<!-- anilox -->
-<circle cx="196" cy="196" r="62" fill="url(#p-anilox)"/>
-<circle cx="196" cy="196" r="62" fill="none" stroke="#ffffff" stroke-width="3"/>
-<path d="M150 168 A62 62 0 0 1 238 150" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
-<circle cx="196" cy="196" r="10" fill="#0a1a6b"/>
-<!-- plate cylinder -->
-<circle cx="322" cy="292" r="96" fill="url(#g-steel)"/>
-<path d="M226 292 A96 96 0 0 1 418 292 A96 96 0 0 1 226 292 Z" fill="none"/>
-<path d="M241 240 A96 96 0 0 1 404 240 L396 246 A86 86 0 0 0 249 246 Z" fill="url(#g-plate)"/>
-<path d="M404 344 A96 96 0 0 1 241 344 L249 338 A86 86 0 0 0 396 338 Z" fill="url(#g-plate)"/>
-<path d="M226 292 A96 96 0 0 1 241 240 L249 246 A86 86 0 0 0 236 292 Z" fill="#c23608"/>
-<path d="M418 292 A96 96 0 0 1 404 344 L396 338 A86 86 0 0 0 408 292 Z" fill="#c23608"/>
-<circle cx="322" cy="292" r="22" fill="#0a1a6b"/><circle cx="322" cy="292" r="8" fill="#9fb0e6"/>
+<g><path d="M62 112 L150 82 L180 146 L92 176 Z" fill="url(#g-cham)"/><path d="M62 112 L150 82 L154 90 L66 120Z" fill="#4a5fc4"/><path d="M92 176 L180 146 L174 158 L98 184 Z" fill="#ff5a1f"/></g>
+<!-- anilox, turns -->
+<g class="spin r"><circle cx="200" cy="200" r="64" fill="url(#p-anilox)"/><path d="M146 172 A64 64 0 0 1 240 152" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="6" stroke-linecap="round"/></g>
+<circle cx="200" cy="200" r="64" fill="none" stroke="#fff" stroke-width="3"/>
+<circle cx="200" cy="200" r="12" fill="#0b1340"/><circle cx="200" cy="200" r="4" fill="#9fb3ff"/>
+<!-- plate cylinder, turns -->
+<g class="spin">
+ <circle cx="328" cy="300" r="100" fill="url(#g-steel)"/>
+ <path d="M240 252 A100 100 0 0 1 416 252 L404 259 A88 88 0 0 0 252 259 Z" fill="url(#g-plate)"/>
+ <path d="M416 348 A100 100 0 0 1 240 348 L252 341 A88 88 0 0 0 404 341 Z" fill="url(#g-plate)"/>
+ <path d="M240 252 A100 100 0 0 1 416 252 L404 259 A88 88 0 0 0 252 259 Z" fill="url(#p-relief)"/>
+ <path d="M416 348 A100 100 0 0 1 240 348 L252 341 A88 88 0 0 0 404 341 Z" fill="url(#p-relief)"/>
+</g>
+<path d="M248 236 A100 100 0 0 1 382 214" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/>
+<circle cx="328" cy="300" r="26" fill="#0b1340"/><circle cx="328" cy="300" r="9" fill="#9fb3ff"/>
 <!-- impression cylinder -->
-<circle cx="470" cy="420" r="82" fill="#0a1a6b"/>
-<circle cx="470" cy="420" r="82" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
-<path d="M410 368 A82 82 0 0 1 520 356" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
-<circle cx="470" cy="420" r="16" fill="#1240e0"/>
-<!-- web of film -->
-<path d="M640 338 L452 338 Q408 340 392 370 L300 520" fill="none" stroke="url(#g-web)" stroke-width="10"/>
-<g fill="#ff5a1f"><rect x="560" y="333" width="26" height="10"/><rect x="600" y="333" width="16" height="10"/><rect x="512" y="333" width="20" height="10" fill="#ffd2c0"/></g>
+<g class="spin r slow"><circle cx="480" cy="430" r="86" fill="url(#g-imp)"/><path d="M420 380 A86 86 0 0 1 534 368" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="8" stroke-linecap="round"/></g>
+<circle cx="480" cy="430" r="86" fill="none" stroke="#7d91dc" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="480" cy="430" r="18" fill="#1240e0"/>
+<!-- web of film with moving print -->
+<path d="M640 344 L462 344 Q414 346 398 376 L300 560" fill="none" stroke="#ffffff" stroke-width="12"/>
+<path class="flow" d="M640 344 L462 344 Q414 346 398 376 L300 560" fill="none" stroke="#ff5a1f" stroke-width="8" stroke-dasharray="26 18 10 30"/>
+<path class="flow" d="M640 344 L462 344 Q414 346 398 376 L300 560" fill="none" stroke="#1240e0" stroke-width="8" stroke-dasharray="0 44 14 26" opacity=".9"/>
 <!-- labels -->
-<g font-family="Manrope,'Noto Sans Georgian',sans-serif" font-size="15" font-weight="700" fill="#ffffff">
- <path d="M150 96 L120 44 H40" stroke="#fff" stroke-opacity=".6" fill="none"/><text x="40" y="36">{l_ink}</text>
- <path d="M246 156 L300 96 H420" stroke="#fff" stroke-opacity=".6" fill="none"/><text x="306" y="88">{l_anilox}</text>
- <path d="M410 250 L440 196 H600" stroke="#fff" stroke-opacity=".6" fill="none"/><text x="440" y="188">{l_plate}</text>
- <path d="M412 468 L330 500 H200" stroke="#fff" stroke-opacity=".6" fill="none"/><text x="120" y="494">{l_imp}</text>
- <text x="540" y="324" font-size="13" fill-opacity=".85">{l_web}</text>
+<g font-family="Inter,'Noto Sans Georgian',sans-serif" font-size="14" font-weight="600" fill="#ffffff">
+ <g><path d="M120 96 L96 50 H30" stroke="#9fb3ff" fill="none"/><circle cx="120" cy="96" r="4" fill="#ff5a1f"/><text x="30" y="40">{l_ink}</text></g>
+ <g><path d="M250 162 L300 104 H430" stroke="#9fb3ff" fill="none"/><circle cx="250" cy="162" r="4" fill="#ff5a1f"/><text x="306" y="94">{l_anilox}</text></g>
+ <g><path d="M412 258 L446 206 H610" stroke="#9fb3ff" fill="none"/><circle cx="412" cy="258" r="4" fill="#ff5a1f"/><text x="450" y="196">{l_plate}</text></g>
+ <g><path d="M420 488 L340 520 H190" stroke="#9fb3ff" fill="none"/><circle cx="420" cy="488" r="4" fill="#ff5a1f"/><text x="110" y="514">{l_imp}</text></g>
+ <text x="560" y="330" font-size="12" fill="#c6d0f7">{l_web}</text>
 </g>
 </svg>'''
 
 
-# ------------------------------------------------------------------ pages
+def chip(p, lang, note):
+    t = tx(p, lang)
+    return f'''<a class="chip" href="{url(lang, "products/" + p["slug"] + "/")}"><span class="chimg">{pimg(p, lang)}</span><span><b>{e(p["sku"])}</b><small>{e(note)}</small></span></a>'''
+
+
+def bento(lang):
+    u = UI[lang]
+    order = sorted(CATS, key=lambda c: -len(BYCAT[c['id']]))
+    size = {}
+    for i, c in enumerate(order):
+        size[c['id']] = 'big' if i < 2 else 'mid' if i < 5 else 'sm'
+    tiles = []
+    for c in order:
+        s = size[c['id']]
+        t = tx(c, lang)
+        imgs = [p for p in BYCAT[c['id']] if p.get('image')][:3 if s == 'big' else 2 if s == 'mid' else 0]
+        pics = ''.join(f'<span class="bimg">{pimg(p, lang)}</span>' for p in imgs)
+        art = f'<div class="bpics n{len(imgs)}">{pics}</div>' if imgs else icon(c['id'], 'ic bic')
+        tiles.append(f'''<a class="tile {s}" href="{url(lang, "catalog/" + c["id"] + "/")}">
+  {art}
+  <div class="tcap"><span class="tn">{len(BYCAT[c["id"]])} {e(u["items"])}</span><h3>{e(t["label"])}</h3><p>{e(t["desc"])}</p></div>
+  <span class="tarrow" aria-hidden="true">→</span>
+</a>''')
+    tiles.append(f'''<a class="tile sm ask" href="{url(lang, 'contacts/')}#quote"><div class="tcap"><h3>{e(u["need_help_h"])}</h3><p>{e(u["need_help_short"])}</p></div><span class="tarrow" aria-hidden="true">→</span></a>''')
+    return '<div class="bento">' + ''.join(tiles) + '</div>'
+
+
+def flow(lang):
+    u = UI[lang]
+    out = []
+    for i, (h, t, cats) in enumerate(u['flow']):
+        links = ''.join(f'<a href="{url(lang, "catalog/" + c + "/")}">{e(tx(next(x for x in CATS if x["id"] == c), lang)["label"])}</a>' for c in cats if c in BYCAT and BYCAT[c])
+        out.append(f'<li><span class="fnum">{i + 1:02d}</span>{icon(cats[0], "ic fic")}<h3>{e(h)}</h3><p>{e(t)}</p><div class="flinks">{links}</div></li>')
+    return '<ol class="flow">' + ''.join(out) + '</ol>'
+
+
 def page_home(lang):
     u = UI[lang]
-    cats = ''.join(f'''<a class="cat" href="{url(lang, "catalog/" + c["id"] + "/")}">{icon(c["id"])}<div><h3>{e(tx(c, lang)["label"])}</h3><p>{e(tx(c, lang)["desc"])}</p></div><span class="n">{len(BYCAT[c["id"]])}</span></a>''' for c in CATS)
-    feat_ids = CONFIG['featured']
-    feat = ''.join(card(p, lang) for i in feat_ids for p in PRODS if p['id'] == i)
+    byid = {p['id']: p for p in PRODS}
+    feat = ''.join(card(byid[i], lang) for i in CONFIG['featured'] if i in byid)
     steps = ''.join(f'<li><b>{i + 1}</b><h3>{e(h)}</h3><p>{e(t)}</p></li>' for i, (h, t) in enumerate(u['steps']))
     brands = ''.join(f'<li>{e(b)}</li>' for b in CONFIG['brands'])
     art = HERO_SVG.format(title=e(u['hero_art']), l_ink=e(u['l_ink']), l_anilox=e(u['l_anilox']), l_plate=e(u['l_plate']), l_imp=e(u['l_imp']), l_web=e(u['l_web']))
     figs = ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in [(str(len(PRODS)), u['fig_products']), (str(len(CATS)), u['fig_cats']), (str(len(CONFIG['brands'])), u['fig_brands'])])
+    chips = chip(byid[11], lang, u['chip1']) + chip(byid[2], lang, u['chip2'])
     body = f'''
-<section class="hero band">
-  <div class="wrap hgrid">
+<section class="hero">
+  <div class="hero-in wrap">
     <div class="htext">
-      <p class="kicker">{e(u["hero_kicker"])}</p>
+      <p class="kicker"><i></i>{e(u["hero_kicker"])}</p>
       <h1>{e(u["hero_h1"])}</h1>
       <p class="hlead">{e(u["hero_lead"])}</p>
-      <div class="btns"><a class="btn inv" href="{url(lang, 'catalog/')}">{e(u["cta_catalog"])}</a><a class="btn ghost" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
+      <div class="btns"><a class="btn hot" href="{url(lang, 'catalog/')}">{e(u["cta_catalog"])} <span aria-hidden="true">→</span></a><a class="btn ghost" href="{url(lang, 'contacts/')}#quote">{e(u["cta_quote"])}</a></div>
       <div class="figs">{figs}</div>
     </div>
-    {art}
+    <div class="hart">{art}<div class="chips">{chips}</div></div>
   </div>
+  <div class="marquee" aria-label="{e(u["brands_h"])}"><ul>{brands}</ul><ul aria-hidden="true">{brands}</ul></div>
 </section>
 <section class="band">
   <div class="wrap">
-    <div class="shead"><h2>{e(u["home_cats_h"])}</h2><a class="more" href="{url(lang, 'catalog/')}">{e(u["all_products"])} →</a></div>
-    <div class="cats">{cats}</div>
+    <div class="shead"><div><p class="eyebrow">{e(u["flow_kicker"])}</p><h2>{e(u["flow_h"])}</h2></div><p class="sside">{e(u["flow_p"])}</p></div>
+    {flow(lang)}
   </div>
 </section>
 <section class="band pale">
   <div class="wrap">
-    <div class="shead"><h2>{e(u["steps_h"])}</h2></div>
-    <ol class="steps">{steps}</ol>
+    <div class="shead"><div><p class="eyebrow">{e(u["nav_catalog"])}</p><h2>{e(u["home_cats_h"])}</h2></div><a class="more" href="{url(lang, 'catalog/')}">{e(u["all_products"])} →</a></div>
+    {bento(lang)}
   </div>
 </section>
 <section class="band">
   <div class="wrap">
-    <div class="shead"><h2>{e(u["feat_h"])}</h2><a class="more" href="{url(lang, 'catalog/')}">{e(u["all_products"])} →</a></div>
+    <div class="shead"><div><p class="eyebrow">{e(u["feat_kicker"])}</p><h2>{e(u["feat_h"])}</h2></div><a class="more" href="{url(lang, 'catalog/')}">{e(u["all_products"])} →</a></div>
     <div class="cards">{feat}</div>
   </div>
 </section>
-<section class="band ink">
-  <div class="wrap brands"><h2>{e(u["brands_h"])}</h2><p class="muted">{e(u["brands_p"])}</p><ul>{brands}</ul></div>
+<section class="band deep">
+  <div class="wrap">
+    <div class="shead"><div><p class="eyebrow">{e(u["steps_kicker"])}</p><h2>{e(u["steps_h"])}</h2></div><p class="sside">{e(u["brands_p"])}</p></div>
+    <ol class="steps">{steps}</ol>
+  </div>
 </section>
-<section class="band blue" id="quote">
-  <div class="wrap qgrid"><div><h2>{e(u["quote_h"])}</h2><p>{e(u["quote_p"])}</p></div>{form(lang)}</div>
+<section class="band blue qband" id="quote">
+  <div class="wrap qgrid"><div><p class="eyebrow">{e(u["quote_kicker"])}</p><h2>{e(u["quote_h"])}</h2><p>{e(u["quote_p"])}</p><a class="qphone" href="tel:{CONFIG["phone_tel"]}">{e(CONFIG["phone"])}</a></div>{form(lang)}</div>
 </section>'''
     return head(lang, 'Flexible', u['meta_home'], '') + header(lang, '', 'home') + body + footer(lang)
 
