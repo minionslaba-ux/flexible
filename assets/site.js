@@ -72,7 +72,7 @@ const f = $('#lead');
 if (f) f.addEventListener('submit', async ev => {
   ev.preventDefault();
   const st = $('#f-status'), data = Object.fromEntries(new FormData(f));
-  st.classList.remove('err', 'ok');
+  st.classList.remove('err', 'ok', 'wait');
   if (String(data._honey || '')) return;
   if (!String(data.name || '').trim() || !String(data.phone || '').trim()) {
     st.textContent = FX.t.form_err; st.classList.add('err'); return;
@@ -81,15 +81,15 @@ if (f) f.addEventListener('submit', async ev => {
   const subj = 'Flexible — ' + (data.product || data.topic || 'request');
   const btn = f.querySelector('button[type=submit]');
   if (FX.lead) {
-    btn.disabled = true; f.classList.add('busy');
+    btn.disabled = true; f.classList.add('busy'); st.textContent = FX.t.form_wait; st.classList.add('wait');
     try {
-      const r = await fetch(FX.lead, {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      const r = await fetch(FX.lead, {method: 'POST', signal: AbortSignal.timeout ? AbortSignal.timeout(150000) : undefined, headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
         body: JSON.stringify({...data, _subject: subj, _template: 'table', _captcha: 'false'})});
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       st.textContent = FX.t.form_ok; st.classList.add('ok'); f.reset(); return;
     } catch (e) { /* fall back to e-mail */ }
-    finally { btn.disabled = false; f.classList.remove('busy'); }
+    finally { btn.disabled = false; f.classList.remove('busy'); st.classList.remove('wait'); }
   }
   delete data._honey;
   const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');

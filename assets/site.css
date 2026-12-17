@@ -675,3 +675,6 @@ ol.flow p{font-size:14px;line-height:1.5}
 .qform .fstatus.ok::before{content:"✓";font-weight:700}
 .qform .fstatus.err{background:light-dark(#fdeee8,#2a140c);color:light-dark(#a8360c,#ffb497)}
 .qform.busy button[type=submit]{opacity:.6;cursor:progress}
+.qform .fstatus.wait{display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--pale);color:var(--muted)}
+.qform .fstatus.wait::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:fxspin .8s linear infinite}
+@keyframes fxspin{to{transform:rotate(360deg)}}
