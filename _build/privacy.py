@@ -32,7 +32,7 @@ PRIVACY = {
   ]),
   ('4. Who receives the data', [
     'Only our staff who handle your request, and service providers who work for us under their own security obligations:',
-    ['GitHub, Inc. — website hosting;', 'FormSubmit (formsubmit.co) — delivers requests sent through the site form to our mailbox;', 'Namecheap, Inc. (Private Email) — our email service, to receive and answer your messages;',
+    ['GitHub, Inc. — website hosting;', 'Web3Forms (web3forms.com) — delivers requests sent through the site form to our mailbox;', 'Namecheap, Inc. (Private Email) — our email service, to receive and answer your messages;',
      'WhatsApp (Meta Platforms) — only if you choose to contact us there;',
      'carriers, banks and accountants — when it is needed to deliver an order or meet legal duties.'],
     'Some of these providers store data outside Georgia (for example, in the United States). In that case we rely on the safeguards they provide, as allowed by the Law of Georgia on Personal Data Protection.',
@@ -97,7 +97,7 @@ PRIVACY = {
   ]),
   ('4. ვინ იღებს მონაცემებს', [
     'მხოლოდ ჩვენი თანამშრომლები, რომლებიც თქვენს მოთხოვნას ამუშავებენ, და მომსახურების მიმწოდებლები, რომლებიც ჩვენთვის მუშაობენ საკუთარი უსაფრთხოების ვალდებულებებით:',
-    ['GitHub, Inc. — საიტის ჰოსტინგი;', 'FormSubmit (formsubmit.co) — საიტის ფორმით გაგზავნილ მოთხოვნებს ჩვენს საფოსტო ყუთში აწვდის;', 'Namecheap, Inc. (Private Email) — ჩვენი ელფოსტის სერვისი, შეტყობინებების მისაღებად და პასუხისთვის;',
+    ['GitHub, Inc. — საიტის ჰოსტინგი;', 'Web3Forms (web3forms.com) — საიტის ფორმით გაგზავნილ მოთხოვნებს ჩვენს საფოსტო ყუთში აწვდის;', 'Namecheap, Inc. (Private Email) — ჩვენი ელფოსტის სერვისი, შეტყობინებების მისაღებად და პასუხისთვის;',
      'WhatsApp (Meta Platforms) — მხოლოდ თუ იქ დაგვიკავშირდებით;',
      'გადამზიდავები, ბანკები და ბუღალტრები — როცა ეს საჭიროა შეკვეთის მისაწოდებლად ან კანონით დაკისრებული მოვალეობების შესასრულებლად.'],
     'ზოგიერთი მათგანი მონაცემებს საქართველოს ფარგლებს გარეთ ინახავს (მაგალითად, აშშ-ში). ასეთ შემთხვევაში ვეყრდნობით მათ მიერ უზრუნველყოფილ გარანტიებს, როგორც ამას „პერსონალურ მონაცემთა დაცვის შესახებ“ საქართველოს კანონი უშვებს.',

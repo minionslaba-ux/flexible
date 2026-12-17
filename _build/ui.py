@@ -8,8 +8,8 @@ CONFIG = {
     'phone_tel': '+995588888898',
     'email': 'info@flexiblellc.com',
     'whatsapp': 'https://wa.me/995588888898',
-    'lead_url': 'https://formsubmit.co/ajax/info@flexiblellc.com',
-    'web3forms_key': '',  # access key from web3forms.com; when set, the form posts to Web3Forms
+    'lead_url': '',
+    'web3forms_key': '42487f8c-ad6b-412b-8b62-d75d8f37355d',  # access key from web3forms.com; when set, the form posts to Web3Forms
     'ga_id': '',                            # Google Analytics 4 id (G-XXXX); loads only after the visitor allows analytics
     'company_id': '404842596',
     'reg_date': '10.12.2026',
