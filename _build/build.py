@@ -216,7 +216,7 @@ def form(lang, product=None):
     prod = f'<input type="hidden" name="product" value="{e(product)}">' if product else ''
     topic = '' if product else f'<label>{e(u["f_topic"])}<select id="f-topic" name="topic"><option value="">{e(u["f_topic_any"])}</option>{opts}</select></label>'
     return f'''<form class="qform" id="lead" novalidate>
-  {prod}
+  {prod}<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <label>{e(u["f_name"])}<input id="f-name" name="name" autocomplete="name" required></label>
   <label>{e(u["f_company"])}<input id="f-company" name="company" autocomplete="organization"></label>
   <label>{e(u["f_phone"])}<input id="f-phone" name="phone" type="tel" autocomplete="tel" required></label>

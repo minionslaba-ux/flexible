@@ -72,20 +72,27 @@ const f = $('#lead');
 if (f) f.addEventListener('submit', async ev => {
   ev.preventDefault();
   const st = $('#f-status'), data = Object.fromEntries(new FormData(f));
-  st.classList.remove('err');
+  st.classList.remove('err', 'ok');
+  if (String(data._honey || '')) return;
   if (!String(data.name || '').trim() || !String(data.phone || '').trim()) {
     st.textContent = FX.t.form_err; st.classList.add('err'); return;
   }
   data.page = location.href;
-  if (FX.lead) {
-    try {
-      const r = await fetch(FX.lead, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
-      if (!r.ok) throw new Error(r.status);
-      st.textContent = FX.t.form_ok; f.reset(); return;
-    } catch (e) { /* fall back to e-mail */ }
-  }
-  const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
   const subj = 'Flexible — ' + (data.product || data.topic || 'request');
+  const btn = f.querySelector('button[type=submit]');
+  if (FX.lead) {
+    btn.disabled = true; f.classList.add('busy');
+    try {
+      const r = await fetch(FX.lead, {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify({...data, _subject: subj, _template: 'table', _captcha: 'false'})});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+      st.textContent = FX.t.form_ok; st.classList.add('ok'); f.reset(); return;
+    } catch (e) { /* fall back to e-mail */ }
+    finally { btn.disabled = false; f.classList.remove('busy'); }
+  }
+  delete data._honey;
+  const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
   location.href = `mailto:${FX.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
   st.textContent = FX.t.form_mail;
 });

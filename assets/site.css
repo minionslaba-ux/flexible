@@ -666,3 +666,12 @@ ol.flow p{font-size:14px;line-height:1.5}
 .cimg{border-color:light-dark(#ece8e0,#2a3050)}
 .pmedia{border-color:light-dark(#ece8e0,#2a3050)}
 .bimg .ph,.cimg .ph,.pmedia .ph{background:var(--field)}
+/* form status: clear, calm confirmation */
+.qform .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.qform .fstatus{margin:0;font:500 15px/1.5 var(--f);color:var(--ink)}
+.qform .fstatus:empty{display:none}
+.qform .fstatus.ok,.qform .fstatus.err{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;animation:none!important;opacity:1!important}
+.qform .fstatus.ok{background:light-dark(#e9f6ee,#10261a);color:light-dark(#145a32,#9fe0b8)}
+.qform .fstatus.ok::before{content:"✓";font-weight:700}
+.qform .fstatus.err{background:light-dark(#fdeee8,#2a140c);color:light-dark(#a8360c,#ffb497)}
+.qform.busy button[type=submit]{opacity:.6;cursor:progress}

@@ -8,7 +8,7 @@ CONFIG = {
     'phone_tel': '+995588888898',
     'email': 'info@flexiblellc.com',
     'whatsapp': 'https://wa.me/995588888898',
-    'lead_url': '',
+    'lead_url': 'https://formsubmit.co/ajax/info@flexiblellc.com',
     'ga_id': '',                            # Google Analytics 4 id (G-XXXX); loads only after the visitor allows analytics
     'company_id': '404842596',
     'reg_date': '10.12.2026',
