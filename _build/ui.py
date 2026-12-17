@@ -9,7 +9,7 @@ CONFIG = {
     'email': 'info@flexiblellc.com',
     'whatsapp': 'https://wa.me/995588888898',
     'lead_url': '',
-    'web3forms_key': '42487f8c-ad6b-412b-8b62-d75d8f37355d',  # access key from web3forms.com; when set, the form posts to Web3Forms
+    'web3forms_key': 'b17dee50-8684-416c-a599-9b7aa234c44b',  # access key from web3forms.com; when set, the form posts to Web3Forms
     'ga_id': '',                            # Google Analytics 4 id (G-XXXX); loads only after the visitor allows analytics
     'company_id': '404842596',
     'reg_date': '10.12.2026',
