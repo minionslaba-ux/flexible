@@ -80,11 +80,14 @@ if (f) f.addEventListener('submit', async ev => {
   data.page = location.href;
   const subj = 'Flexible — ' + (data.product || data.topic || 'request');
   const btn = f.querySelector('button[type=submit]');
-  if (FX.lead) {
+  if (FX.lead || FX.w3) {
     btn.disabled = true; f.classList.add('busy'); st.textContent = FX.t.form_wait; st.classList.add('wait');
     try {
-      const r = await fetch(FX.lead, {method: 'POST', signal: AbortSignal.timeout ? AbortSignal.timeout(150000) : undefined, headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-        body: JSON.stringify({...data, _subject: subj, _template: 'table', _captcha: 'false'})});
+      const w3 = !!FX.w3, {_honey, ...rest} = data;
+      const payload = w3 ? {access_key: FX.w3, subject: subj, from_name: 'flexiblellc.com', botcheck: _honey || '', ...rest}
+                         : {...data, _subject: subj, _template: 'table', _captcha: 'false'};
+      const r = await fetch(w3 ? 'https://api.web3forms.com/submit' : FX.lead, {method: 'POST', signal: AbortSignal.timeout ? AbortSignal.timeout(w3 ? 30000 : 150000) : undefined, headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify(payload)});
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       st.textContent = FX.t.form_ok; st.classList.add('ok'); f.reset(); return;
